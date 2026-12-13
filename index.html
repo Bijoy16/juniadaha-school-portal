@@ -10,10 +10,11 @@
   <header class="topbar">
     <div class="container topbar-inner">
       <div class="brand">
+        <img id="schoolLogo" src="" alt="School Logo" class="brand-logo" style="display:none;" />
         <div class="brand-badge">EIIN: 117465</div>
         <div>
           <h1 id="schoolTitle">জুনিয়াদহ মাধ্যমিক বিদ্যালয়</h1>
-          <p id="schoolSubtitle">জুনিয়াদহ, ভেড়ামারা,  কুষ্টিয়া • প্রতিষ্ঠিত: ১৮৭২</p>
+          <p id="schoolSubtitle">হিসনাপাড়া, তারাগুনিয়া-৭০৫১, দৌলতপুর, কুষ্টিয়া • প্রতিষ্ঠিত: ১৮৭২</p>
         </div>
       </div>
       <nav class="nav">
@@ -23,6 +24,7 @@
         <a href="#teachers">শিক্ষক তালিকা</a>
         <a href="#gallery">গ্যালারি</a>
         <a href="#contact">যোগাযোগ</a>
+        <a href="#admin" class="nav-admin-link">অ্যাডমিন</a>
       </nav>
     </div>
   </header>
@@ -46,9 +48,9 @@
         <ul>
           <li><strong>EIIN নম্বর:</strong> 117465</li>
           <li><strong>প্রতিষ্ঠাকাল:</strong> ১৮৭২ খ্রিস্টাব্দ</li>
-          <li><strong>ঠিকানা:</strong> <span id="schoolAddress">জুনিয়াদহ, ভেড়ামারা, কুষ্টিয়া</span></li>
-          <li><strong>মোবাইল:</strong> <span id="schoolPhone">01309117465</span></li>
-          <li><strong>ইমেইল:</strong> <span id="schoolEmail">jss117465@gmail.com</span></li>
+          <li><strong>ঠিকানা:</strong> <span id="schoolAddress">হিসনাপাড়া, তারাগুনিয়া-৭০৫১, দৌলতপুর, কুষ্টিয়া</span></li>
+          <li><strong>মোবাইল:</strong> <span id="schoolPhone">01793627286</span></li>
+          <li><strong>ইমেইল:</strong> <span id="schoolEmail">bijoyshek361@gmail.com</span></li>
         </ul>
       </div>
     </div>
@@ -158,13 +160,24 @@
             <option value="10">দশম শ্রেণি</option>
           </select>
         </label>
-  <label>
-          সেকশন *
-          <select name="className" required>
-            <option value="">নির্বাচন করুন</option>
-            <option value="A">ক</option>
-            <option value="B">খ</option>
-            <option value="C">গ</option>
+        <label>
+          শাখা (Section)
+          <select name="section">
+            <option value="">সকল শাখা</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C Male">C Male</option>
+            <option value="C Female">C Female</option>
+          </select>
+        </label>
+        <label>
+          বিভাগ (Group)
+          <select name="group">
+            <option value="">সকল বিভাগ</option>
+            <option value="Science">বিজ্ঞান (Science)</option>
+            <option value="Humanities">মানবিক (Humanities)</option>
+            <option value="Business Studies">ব্যবসায় শিক্ষা</option>
+            <option value="General">সাধারণ (General)</option>
           </select>
         </label>
         <label>
@@ -233,10 +246,178 @@
     </section>
   </main>
 
-  <footer class="footer">
+
+    <section id="admin" class="section">
+      <div class="section-head">
+        <h2>অ্যাডমিন প্যানেল (Admin Dashboard)</h2>
+        <span class="badge badge-soft">ওয়েব থেকেই পরিচালনা করুন</span>
+      </div>
+
+      <div id="adminLoginBox" class="card">
+        <h3>অ্যাডমিন লগইন</h3>
+        <p class="muted">নোটিশ, শিক্ষক, গ্যালারি, নতুন শিক্ষার্থী, নম্বর এন্ট্রি ও সেটিংস ওয়েবসাইট থেকেই পরিচালনা করতে অ্যাডমিন পাসওয়ার্ড দিন।</p>
+        <form id="adminLoginForm" class="admin-login-row">
+          <input type="password" name="password" id="adminPasswordInput" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন" required />
+          <button type="submit" class="btn btn-primary">লগইন করুন</button>
+        </form>
+        <p id="adminLoginMsg" class="form-msg"></p>
+      </div>
+
+      <div id="adminPanelBox" class="card" style="display:none;">
+        <div class="admin-topbar">
+          <div>
+            <strong>অ্যাডমিন সেশন সক্রিয়</strong>
+            <span class="muted"> — Google Sheet-এর সাথে সরাসরি সংযুক্ত</span>
+          </div>
+          <button type="button" id="adminLogoutBtn" class="btn btn-outline btn-sm">লগআউট</button>
+        </div>
+
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab active" data-tab="tab-notice">নোটিশ প্রকাশ</button>
+          <button type="button" class="admin-tab" data-tab="tab-student">নতুন শিক্ষার্থী</button>
+          <button type="button" class="admin-tab" data-tab="tab-marks">নম্বর এন্ট্রি (Marks)</button>
+          <button type="button" class="admin-tab" data-tab="tab-people">শিক্ষক ও গ্যালারি</button>
+          <button type="button" class="admin-tab" data-tab="tab-config">প্রতিষ্ঠান ও কনফিগ</button>
+          <button type="button" class="admin-tab" data-tab="tab-inbox">আবেদন ও বার্তা</button>
+        </div>
+
+        <!-- 1. Notice Tab -->
+        <div id="tab-notice" class="admin-tab-panel active">
+          <h4>নতুন নোটিশ যুক্ত করুন</h4>
+          <form id="adminNoticeForm" class="form-grid">
+            <label>ক্যাটাগরি <input type="text" name="category" value="ভর্তি" required /></label>
+            <label>তারিখ <input type="text" name="date" placeholder="যেমন: ১৫ ডিসেম্বর ২০২৬" /></label>
+            <label class="full">শিরোনাম * <input type="text" name="title" required placeholder="নোটিশের শিরোনাম" /></label>
+            <label class="full">বিস্তারিত বিবরণ <textarea name="details" rows="3" placeholder="বিস্তারিত লিখুন..."></textarea></label>
+            <div class="full"><button type="submit" class="btn btn-primary">নোটিশ সেভ করুন</button></div>
+          </form>
+          <p id="adminNoticeMsg" class="form-msg"></p>
+        </div>
+
+        <!-- 2. Student Tab -->
+        <div id="tab-student" class="admin-tab-panel">
+          <h4>নতুন শিক্ষার্থী যুক্ত করুন (Students শিট)</h4>
+          <form id="adminStudentForm" class="form-grid">
+            <label>শিক্ষার্থীর নাম * <input type="text" name="name" required placeholder="পূর্ণ নাম" /></label>
+            <label>শ্রেণি *
+              <select name="className" required>
+                <option value="6">ষষ্ঠ শ্রেণি (6)</option>
+                <option value="7">সপ্তম শ্রেণি (7)</option>
+                <option value="8">অষ্টম শ্রেণি (8)</option>
+                <option value="9">নবম শ্রেণি (9)</option>
+                <option value="10">দশম শ্রেণি (10)</option>
+              </select>
+            </label>
+            <label>শাখা <input type="text" name="section" value="A" placeholder="A / B / C Male" /></label>
+            <label>বিভাগ <input type="text" name="group" value="General" placeholder="General / Science / Humanities" /></label>
+            <label>রোল নম্বর * <input type="text" name="roll" required placeholder="যেমন: 26" /></label>
+            <label>স্টুডেন্ট আইডি <input type="text" name="studentId" placeholder="খালি রাখলে অটো তৈরি হবে" /></label>
+            <label>পিতার নাম <input type="text" name="fatherName" /></label>
+            <label>মাতার নাম <input type="text" name="motherName" /></label>
+            <label>অভিভাবকের মোবাইল <input type="text" name="guardianPhone" /></label>
+            <label>রেজিস্ট্রেশন নম্বর <input type="text" name="registrationNo" /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">শিক্ষার্থী সেভ করুন</button></div>
+          </form>
+          <p id="adminStudentMsg" class="form-msg"></p>
+        </div>
+
+        <!-- 3. Marks Tab -->
+        <div id="tab-marks" class="admin-tab-panel">
+          <h4>বিষয়ভিত্তিক নম্বর এন্ট্রি (Marks শিট)</h4>
+          <div class="form-grid">
+            <label>পরীক্ষা
+              <select id="marksExamSelect">
+                <option value="Annual Examination">Annual Examination</option>
+                <option value="Half Yearly Examination">Half Yearly Examination</option>
+                <option value="Test Examination">Test Examination</option>
+              </select>
+            </label>
+            <label>বছর <input type="text" id="marksYearInput" value="2026" /></label>
+            <label>শ্রেণি
+              <select id="marksClassSelect">
+                <option value="6">ষষ্ঠ শ্রেণি (6)</option>
+                <option value="7">সপ্তম শ্রেণি (7)</option>
+                <option value="8">অষ্টম শ্রেণি (8)</option>
+                <option value="9">নবম শ্রেণি (9)</option>
+                <option value="10">দশম শ্রেণি (10)</option>
+              </select>
+            </label>
+            <label>শাখা <input type="text" id="marksSectionInput" placeholder="সকল বা A/B" /></label>
+            <label>বিভাগ <input type="text" id="marksGroupInput" placeholder="সকল বা Science/General" /></label>
+            <label>বিষয়
+              <select id="marksSubjectSelect">
+                <option value="">আগে লোড করুন</option>
+              </select>
+            </label>
+            <div class="full admin-actions-inline">
+              <button type="button" id="loadMarksBtn" class="btn btn-outline">শিক্ষার্থী ও বিষয় লোড করুন</button>
+              <button type="button" id="saveMarksBtn" class="btn btn-primary">সকল নম্বর সেভ করুন</button>
+            </div>
+          </div>
+          <div id="marksTableWrap" class="table-wrap" style="margin-top:14px;"></div>
+          <p id="adminMarksMsg" class="form-msg"></p>
+        </div>
+
+        <!-- 4. People & Gallery Tab -->
+        <div id="tab-people" class="admin-tab-panel">
+          <h4>শিক্ষক/কর্মচারী যুক্ত করুন</h4>
+          <form id="adminTeacherForm" class="form-grid">
+            <label>নাম * <input type="text" name="name" required /></label>
+            <label>পদবি <input type="text" name="designation" value="সহকারী শিক্ষক" /></label>
+            <label>বিষয়/বিভাগ <input type="text" name="subject" /></label>
+            <label>মোবাইল <input type="text" name="phone" /></label>
+            <label class="full">ছবির লিংক (Google Drive বা ডাইরেক্ট URL) <input type="text" name="photoUrl" placeholder="https://drive.google.com/file/d/..." /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">শিক্ষক যুক্ত করুন</button></div>
+          </form>
+          <p id="adminTeacherMsg" class="form-msg"></p>
+
+          <hr class="divider" />
+          <h4>গ্যালারিতে নতুন ছবি যুক্ত করুন</h4>
+          <form id="adminGalleryForm" class="form-grid">
+            <label>শিরোনাম * <input type="text" name="title" required placeholder="যেমন: বার্ষিক ক্রীড়া" /></label>
+            <label>ক্যাটাগরি <input type="text" name="category" value="ক্যাম্পাস" /></label>
+            <label class="full">ছবির লিংক (Google Drive বা ডাইরেক্ট URL) * <input type="text" name="imageUrl" required placeholder="https://drive.google.com/file/d/..." /></label>
+            <label class="full">ক্যাপশন <input type="text" name="caption" /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">গ্যালারিতে যুক্ত করুন</button></div>
+          </form>
+          <p id="adminGalleryMsg" class="form-msg"></p>
+        </div>
+
+        <!-- 5. Config Tab -->
+        <div id="tab-config" class="admin-tab-panel">
+          <h4>প্রতিষ্ঠানের তথ্য ও রেজাল্ট পাবলিশ সেটিংস</h4>
+          <form id="adminConfigForm" class="form-grid">
+            <label>প্রতিষ্ঠানের নাম <input type="text" name="school_name" id="cfgSchoolName" /></label>
+            <label>ঠিকানা <input type="text" name="address" id="cfgAddress" /></label>
+            <label>মোবাইল নম্বর <input type="text" name="phone" id="cfgPhone" /></label>
+            <label>ইমেইল <input type="text" name="email" id="cfgEmail" /></label>
+            <label>পাবলিক রেজাল্ট প্রকাশ
+              <select name="publish_result" id="cfgPublishResult">
+                <option value="YES">YES (চালু)</option>
+                <option value="NO">NO (বন্ধ)</option>
+              </select>
+            </label>
+            <label>ডিফল্ট পরীক্ষা <input type="text" name="default_exam" id="cfgDefaultExam" value="Annual Examination" /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">কনফিগ সেভ করুন</button></div>
+          </form>
+          <p id="adminConfigMsg" class="form-msg"></p>
+        </div>
+
+        <!-- 6. Inbox Tab -->
+        <div id="tab-inbox" class="admin-tab-panel">
+          <div class="admin-actions-inline" style="margin-bottom:12px;">
+            <button type="button" id="loadAdmissionsBtn" class="btn btn-outline">ভর্তি আবেদন দেখুন</button>
+            <button type="button" id="loadMessagesBtn" class="btn btn-outline">যোগাযোগ বার্তা দেখুন</button>
+          </div>
+          <div id="adminInboxWrap" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
     <div class="container footer-inner">
-      <p>© ২০২৬ জুনিয়াদহ মাধ্যমিক বিদ্যালয় (EIIN: 117465) • জুনিয়াদহ, ভেড়ামারা, কুষ্টিয়া </p>
-      <p>01309117465 • jss117465@gmail.com</p>
+      <p>© ২০২৬ জুনিয়াদহ মাধ্যমিক বিদ্যালয় (EIIN: 117465) • হিসনাপাড়া, দৌলতপুর, কুষ্টিয়া</p>
+      <p>01793627286 • bijoyshek361@gmail.com</p>
     </div>
   </footer>
 
