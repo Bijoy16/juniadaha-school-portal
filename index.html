@@ -1,113 +1,169 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Juniadaha Secondary School — Academic &amp; Admin Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <title>জুনিয়াদহ মাধ্যমিক বিদ্যালয় | পাবলিক ওয়েব পোর্টাল</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#home" class="brand">
-        <span class="brand-badge">JSS</span>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <img id="schoolLogo" src="" alt="School Logo" class="brand-logo" style="display:none;" />
+        <div class="brand-badge">EIIN: 117465</div>
         <div>
-          <span class="brand-name">Juniadaha Secondary School</span>
-          <span class="brand-sub">ESTD: 1872 • EIIN: 117465</span>
+          <h1 id="schoolTitle">জুনিয়াদহ মাধ্যমিক বিদ্যালয়</h1>
+          <p id="schoolSubtitle">হিসনাপাড়া, তারাগুনিয়া-৭০৫১, দৌলতপুর, কুষ্টিয়া • প্রতিষ্ঠিত: ১৮৭২</p>
         </div>
-      </a>
-      <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle Menu">☰</button>
-      <nav class="nav-links" id="navLinks">
-        <a href="#notices">Notices</a>
-        <a href="#results">Results</a>
-        <a href="#people">Teachers &amp; Gallery</a>
-        <a href="#contact">Contact</a>
-        <a href="#admin" class="btn btn-sm btn-primary">Admin Panel</a>
+      </div>
+      <nav class="nav">
+        <a href="#notices">নোটিশ বোর্ড</a>
+        <a href="#admission">ভর্তি ২০২৭</a>
+        <a href="#result">রেজাল্ট সার্চ</a>
+        <a href="#teachers">শিক্ষক তালিকা</a>
+        <a href="#gallery">গ্যালারি</a>
+        <a href="#contact">যোগাযোগ</a>
+        <a href="#admin" class="nav-admin-link">অ্যাডমিন</a>
       </nav>
     </div>
   </header>
 
-  <section id="home" class="hero">
+  <section class="hero">
     <div class="container hero-grid">
-      <div class="hero-content">
-        <span class="pill">Official Academic &amp; Management Portal</span>
-        <h1>Juniadaha Secondary School</h1>
-        <p class="hero-desc">
-          Juniadaha, Bheramara, Kushtia • Official notice board, examination results, tabulation &amp; marksheets, admit &amp; seat cards, attendance, student records, and ID cards.
+      <div>
+        <span class="pill">অফিসিয়াল পাবলিক ওয়েব পোর্টাল</span>
+        <h2>সুশিক্ষা, শৃঙ্খলা ও আধুনিক প্রযুক্তির সমন্বয়ে আলোকিত আগামী</h2>
+        <p>
+          জুনিয়াদহ মাধ্যমিক বিদ্যালয়ের সর্বশেষ নোটিশ, ২০২৭ শিক্ষাবর্ষের ভর্তি তথ্য ও অনলাইন প্রাথমিক আবেদন,
+          শিক্ষক পরিচিতি, ক্যাম্পাস গ্যালারি এবং প্রকাশিত ফলাফল এক ঠিকানায় দেখুন।
         </p>
         <div class="hero-actions">
-          <a href="#results" class="btn btn-primary">Search Result</a>
-          <a href="#admin" class="btn btn-outline">Open Admin Panel</a>
+          <a href="#admission" class="btn btn-primary">ভর্তি আবেদন করুন</a>
+          <a href="#result" class="btn btn-outline">রেজাল্ট দেখুন</a>
         </div>
       </div>
-      <div class="hero-card">
-        <h3>Quick Information</h3>
-        <ul class="info-list">
-          <li><strong>Established:</strong> 1872</li>
-          <li><strong>EIIN Number:</strong> 117465</li>
-          <li><strong>Location:</strong> Juniadaha, Bheramara, Kushtia</li>
-          <li><strong>Classes:</strong> Class 6 to Class 10</li>
+      <div class="info-card">
+        <h3>প্রতিষ্ঠানের তথ্য</h3>
+        <ul>
+          <li><strong>EIIN নম্বর:</strong> 117465</li>
+          <li><strong>প্রতিষ্ঠাকাল:</strong> ১৮৭২ খ্রিস্টাব্দ</li>
+          <li><strong>ঠিকানা:</strong> <span id="schoolAddress">হিসনাপাড়া, তারাগুনিয়া-৭০৫১, দৌলতপুর, কুষ্টিয়া</span></li>
+          <li><strong>মোবাইল:</strong> <span id="schoolPhone">01793627286</span></li>
+          <li><strong>ইমেইল:</strong> <span id="schoolEmail">bijoyshek361@gmail.com</span></li>
         </ul>
       </div>
     </div>
   </section>
 
-  <section id="notices" class="section">
-    <div class="container">
+  <main class="container main-content">
+    <section id="notices" class="section">
       <div class="section-head">
-        <h2>Notice Board</h2>
-        <p>Latest academic notices, exam schedules, and school announcements</p>
+        <h2>নোটিশ বোর্ড ও বিজ্ঞপ্তি</h2>
+        <span id="noticeStatus" class="muted">লোড হচ্ছে...</span>
       </div>
-      <div class="filter-bar" id="noticeFilters">
-        <button type="button" class="chip active" data-category="All">All</button>
-        <button type="button" class="chip" data-category="Exam">Exam</button>
-        <button type="button" class="chip" data-category="Admission">Admission</button>
-        <button type="button" class="chip" data-category="Holiday">Holiday</button>
-        <button type="button" class="chip" data-category="General">General</button>
-      </div>
-      <div id="noticesList" class="cards-grid">
-        <div class="card skeleton">Loading notices...</div>
-      </div>
-    </div>
-  </section>
+      <div id="noticeList" class="notice-list"></div>
+    </section>
 
-  <section id="results" class="section section-alt">
-    <div class="container">
-      <div class="section-head">
-        <h2>Examination Result &amp; Marksheet</h2>
-        <p>Search student result by Exam, Year, Class, Section, Division, and Roll</p>
+    <section id="admission" class="section two-col">
+      <div class="card">
+        <h2 id="admissionTitle">২০২৭ শিক্ষাবর্ষে ভর্তি তথ্য</h2>
+        <p class="muted">নির্ধারিত সময়ের মধ্যে অনলাইনে প্রাথমিক ভর্তি আবেদন সম্পন্ন করুন।</p>
+        <div class="meta-box">
+          <div><strong>আবেদনের শেষ তারিখ:</strong> <span id="deadlineText">১৫ ডিসেম্বর ২০২৬</span></div>
+          <div><strong>ভর্তি পরীক্ষার তারিখ:</strong> <span id="testDateText">২২ ডিসেম্বর ২০২৬</span></div>
+          <div><strong>ভর্তিযোগ্য শ্রেণি:</strong> ষষ্ঠ, সপ্তম, অষ্টম ও নবম শ্রেণি</div>
+        </div>
+        <ul class="checklist">
+          <li>জন্ম নিবন্ধন সনদের ফটোকপি</li>
+          <li>পূর্ববর্তী শ্রেণির প্রশংসাপত্র / টিসি</li>
+          <li>শিক্ষার্থীর ২ কপি পাসপোর্ট সাইজ ছবি</li>
+          <li>অভিভাবকের জাতীয় পরিচয়পত্রের কপি</li>
+        </ul>
       </div>
-      <form id="resultSearchForm" class="card form-grid">
+
+      <div class="card">
+        <h2>অনলাইন ভর্তি আবেদন ফর্ম</h2>
+        <form id="admissionForm" class="form-grid">
+          <label>
+            শিক্ষার্থীর নাম *
+            <input type="text" name="studentName" required placeholder="শিক্ষার্থীর পূর্ণ নাম" />
+          </label>
+          <div class="row-2">
+            <label>
+              ভর্তিচ্ছু শ্রেণি *
+              <select name="classApplying" required>
+                <option value="">নির্বাচন করুন</option>
+                <option value="6">ষষ্ঠ শ্রেণি (Class 6)</option>
+                <option value="7">সপ্তম শ্রেণি (Class 7)</option>
+                <option value="8">অষ্টম শ্রেণি (Class 8)</option>
+                <option value="9">নবম শ্রেণি (Class 9)</option>
+              </select>
+            </label>
+            <label>
+              বিভাগ (প্রযোজ্য ক্ষেত্রে)
+              <select name="group">
+                <option value="">প্রযোজ্য নয়</option>
+                <option value="Science">বিজ্ঞান (Science)</option>
+                <option value="Humanities">মানবিক (Humanities)</option>
+                <option value="Business Studies">ব্যবসায় শিক্ষা</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            জন্ম নিবন্ধন নম্বর
+            <input type="text" name="birthRegNo" placeholder="১৭ ডিজিটের জন্ম নিবন্ধন নম্বর" />
+          </label>
+          <div class="row-2">
+            <label>
+              পিতার নাম *
+              <input type="text" name="fatherName" required />
+            </label>
+            <label>
+              মাতার নাম *
+              <input type="text" name="motherName" required />
+            </label>
+          </div>
+          <div class="row-2">
+            <label>
+              যোগাযোগের মোবাইল নম্বর *
+              <input type="tel" name="mobile" required placeholder="01XXXXXXXXX" />
+            </label>
+            <label>
+              ঠিকানা *
+              <input type="text" name="address" required placeholder="গ্রাম / ডাকঘর / থানা" />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">আবেদন জমা দিন</button>
+          <div id="admissionMsg" class="form-msg"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="result" class="section card">
+      <div class="section-head">
+        <div>
+          <h2>পাবলিক রেজাল্ট সার্চ</h2>
+          <p class="muted">শ্রেণি, পরীক্ষা ও রোল অথবা স্টুডেন্ট আইডি দিয়ে ফলাফল যাচাই করুন।</p>
+        </div>
+        <span id="publishBadge" class="publish-badge">পাবলিশড রেজাল্ট সক্রিয়</span>
+      </div>
+      <form id="resultForm" class="result-form">
         <label>
-          Exam
-          <select id="examSelect" name="exam" required>
-            <option value="Annual Examination">Annual Examination</option>
-            <option value="Half Yearly Examination">Half Yearly Examination</option>
-            <option value="Test Examination">Test Examination</option>
-            <option value="Pre-Test Examination">Pre-Test Examination</option>
+          শ্রেণি *
+          <select name="className" required>
+            <option value="">নির্বাচন করুন</option>
+            <option value="6">ষষ্ঠ শ্রেণি</option>
+            <option value="7">সপ্তম শ্রেণি</option>
+            <option value="8">অষ্টম শ্রেণি</option>
+            <option value="9">নবম শ্রেণি</option>
+            <option value="10">দশম শ্রেণি</option>
           </select>
         </label>
         <label>
-          Year
-          <input type="text" id="yearInput" name="year" value="2026" required />
-        </label>
-        <label>
-          Class
-          <select id="classSelect" name="className" required>
-            <option value="6">Class 6</option>
-            <option value="7">Class 7</option>
-            <option value="8">Class 8</option>
-            <option value="9">Class 9</option>
-            <option value="10">Class 10</option>
-          </select>
-        </label>
-        <label>
-          Section
-          <select id="sectionSelect" name="section">
-            <option value="">All Sections</option>
+          শাখা (Section)
+          <select name="section">
+            <option value="">সকল শাখা</option>
             <option value="A">A</option>
             <option value="B">B</option>
             <option value="C Male">C Male</option>
@@ -115,177 +171,166 @@
           </select>
         </label>
         <label>
-          Division / Group
-          <select id="groupSelect" name="groupName">
-            <option value="">All Divisions</option>
-            <option value="General">General</option>
-            <option value="Science">Science</option>
-            <option value="Humanities">Humanities</option>
-            <option value="Business Studies">Business Studies</option>
+          বিভাগ (Group)
+          <select name="group">
+            <option value="">সকল বিভাগ</option>
+            <option value="Science">বিজ্ঞান (Science)</option>
+            <option value="Humanities">মানবিক (Humanities)</option>
+            <option value="Business Studies">ব্যবসায় শিক্ষা</option>
+            <option value="General">সাধারণ (General)</option>
           </select>
         </label>
         <label>
-          Roll Number
-          <input type="text" id="rollInput" name="roll" placeholder="e.g. 25" required />
+          পরীক্ষা
+          <select id="examSelect" name="exam">
+            <option value="Annual Examination">বার্ষিক পরীক্ষা (Annual Examination)</option>
+            <option value="Half Yearly Examination">অর্ধবার্ষিক পরীক্ষা (Half Yearly Examination)</option>
+            <option value="Test Examination">নির্বাচনী পরীক্ষা (Test Examination)</option>
+            <option value="Pre-Test Examination">প্রাক-নির্বাচনী পরীক্ষা (Pre-Test Examination)</option>
+          </select>
         </label>
-        <div class="full">
-          <button type="submit" class="btn btn-primary" id="searchResultBtn">Search Result</button>
+        <label>
+          রোল নম্বর
+          <input type="text" name="roll" placeholder="যেমন: 1" />
+        </label>
+        <label>
+          অথবা স্টুডেন্ট আইডি
+          <input type="text" name="studentId" placeholder="যেমন: JHS-101" />
+        </label>
+        <div class="align-end">
+          <button type="submit" class="btn btn-primary">রেজাল্ট দেখুন</button>
         </div>
       </form>
-      <div id="resultOutput" class="result-output"></div>
-    </div>
-  </section>
+      <div id="resultOutput" class="result-box"></div>
+    </section>
 
-  <section id="people" class="section">
-    <div class="container">
+    <section id="teachers" class="section card">
       <div class="section-head">
-        <h2>Teachers &amp; Staff</h2>
-        <p>Dedicated faculty and staff of Juniadaha Secondary School</p>
+        <h2>শিক্ষক ও কর্মচারী তালিকা</h2>
+        <span id="teacherStatus" class="muted">লোড হচ্ছে...</span>
       </div>
-      <div id="teachersList" class="cards-grid">
-        <div class="card skeleton">Loading teachers...</div>
-      </div>
+      <div id="teacherGrid" class="teacher-grid"></div>
+    </section>
 
-      <div class="section-head" style="margin-top: 48px;">
-        <h2>Photo Gallery</h2>
-        <p>Campus moments, academic events, and activities</p>
-      </div>
-      <div id="galleryList" class="gallery-grid">
-        <div class="card skeleton">Loading gallery...</div>
-      </div>
-    </div>
-  </section>
-
-  <section id="contact" class="section section-alt">
-    <div class="container">
+    <section id="gallery" class="section card">
       <div class="section-head">
-        <h2>Contact &amp; Message</h2>
-        <p>Send a message or inquiry to the school administration</p>
+        <h2>ক্যাম্পাস গ্যালারি ও পরিচিতি</h2>
+        <span id="galleryStatus" class="muted">লোড হচ্ছে...</span>
       </div>
-      <div class="contact-grid">
-        <div class="card">
-          <h3>School Address</h3>
-          <p><strong>School:</strong> Juniadaha Secondary School</p>
-          <p><strong>Address:</strong> Juniadaha, Bheramara, Kushtia</p>
-          <p><strong>EIIN:</strong> 117465 • <strong>ESTD:</strong> 1872</p>
-          <p><strong>Phone:</strong> 01793627286</p>
-          <p><strong>Email:</strong> bijoyshek361@gmail.com</p>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+
+    <section id="contact" class="section card">
+      <h2>সরাসরি যোগাযোগ</h2>
+      <form id="contactForm" class="form-grid">
+        <div class="row-2">
+          <label>
+            আপনার নাম *
+            <input type="text" name="senderName" required />
+          </label>
+          <label>
+            মোবাইল নম্বর *
+            <input type="tel" name="phone" required />
+          </label>
         </div>
-        <form id="contactForm" class="card form-grid">
-          <label>Your Name * <input type="text" name="senderName" required placeholder="Full Name" /></label>
-          <label>Phone / Email * <input type="text" name="senderContact" required placeholder="017XXXXXXXX or email" /></label>
-          <label class="full">Message * <textarea name="message" rows="4" required placeholder="Write your message..."></textarea></label>
-          <div class="full">
-            <button type="submit" class="btn btn-primary">Send Message</button>
-            <span id="contactMsg" class="form-msg"></span>
-          </div>
-        </form>
-      </div>
-    </div>
-  </section>
+        <label>
+          বিষয় *
+          <input type="text" name="subject" required />
+        </label>
+        <label>
+          বার্তা *
+          <textarea name="message" rows="3" required></textarea>
+        </label>
+        <button type="submit" class="btn btn-outline">বার্তা পাঠান</button>
+        <div id="contactMsg" class="form-msg"></div>
+      </form>
+    </section>
+  </main>
 
-  <section id="admin" class="section">
-    <div class="container">
+
+    <section id="admin" class="section">
       <div class="section-head">
-        <h2>School Admin Panel</h2>
-        <p>Manage students, photos, marks, tabulations, marksheets, admit/seat cards, attendance, ID cards, notices &amp; gallery</p>
+        <h2>অ্যাডমিন প্যানেল (Admin Dashboard)</h2>
+        <span class="badge badge-soft">ওয়েব থেকেই পরিচালনা করুন</span>
       </div>
 
-      <div id="adminLoginBox" class="card admin-login-card">
-        <h3>Admin Login</h3>
-        <form id="adminLoginForm" class="form-inline">
-          <input type="password" id="adminPasswordInput" placeholder="Enter Admin Password" required />
-          <button type="submit" class="btn btn-primary">Login</button>
+      <div id="adminLoginBox" class="card">
+        <h3>অ্যাডমিন লগইন</h3>
+        <p class="muted">নোটিশ, শিক্ষক, গ্যালারি, নতুন শিক্ষার্থী, নম্বর এন্ট্রি ও সেটিংস ওয়েবসাইট থেকেই পরিচালনা করতে অ্যাডমিন পাসওয়ার্ড দিন।</p>
+        <form id="adminLoginForm" class="admin-login-row">
+          <input type="password" name="password" id="adminPasswordInput" placeholder="অ্যাডমিন পাসওয়ার্ড লিখুন" required />
+          <button type="submit" class="btn btn-primary">লগইন করুন</button>
         </form>
         <p id="adminLoginMsg" class="form-msg"></p>
       </div>
 
-      <div id="adminDashboard" class="card hidden">
+      <div id="adminPanelBox" class="card" style="display:none;">
         <div class="admin-topbar">
           <div>
-            <strong>Admin Dashboard</strong>
-            <span class="badge-ok">Authenticated</span>
+            <strong>অ্যাডমিন সেশন সক্রিয়</strong>
+            <span class="muted"> — Google Sheet-এর সাথে সরাসরি সংযুক্ত</span>
           </div>
-          <button type="button" id="adminLogoutBtn" class="btn btn-sm btn-outline">Logout</button>
+          <button type="button" id="adminLogoutBtn" class="btn btn-outline btn-sm">লগআউট</button>
         </div>
 
-        <div class="admin-tabs">
-          <button type="button" class="admin-tab active" data-tab="tab-student">Add / Edit Student</button>
-          <button type="button" class="admin-tab" data-tab="tab-marks">Marks Entry</button>
-          <button type="button" class="admin-tab" data-tab="tab-sheets">Tabulation &amp; Marksheet</button>
-          <button type="button" class="admin-tab" data-tab="tab-admit-att">Admit, Seat &amp; Exam Attendance</button>
-          <button type="button" class="admin-tab" data-tab="tab-daily-att">Regular Attendance</button>
-          <button type="button" class="admin-tab" data-tab="tab-id-photo">Photo Upload &amp; ID Card</button>
-          <button type="button" class="admin-tab" data-tab="tab-notice">Notices</button>
-          <button type="button" class="admin-tab" data-tab="tab-people">Teachers &amp; Gallery</button>
+        <div class="admin-tabs" role="tablist">
+          <button type="button" class="admin-tab active" data-tab="tab-notice">নোটিশ প্রকাশ</button>
+          <button type="button" class="admin-tab" data-tab="tab-student">নতুন শিক্ষার্থী</button>
+          <button type="button" class="admin-tab" data-tab="tab-marks">নম্বর এন্ট্রি (Marks)</button>
+          <button type="button" class="admin-tab" data-tab="tab-sheets">ট্যাবুলেশন ও মার্কশিট</button>
+          <button type="button" class="admin-tab" data-tab="tab-admit-att">অ্যাডমিট ও পরীক্ষার হাজিরা</button>
+          <button type="button" class="admin-tab" data-tab="tab-daily-att">নিয়মিত হাজিরা</button>
+          <button type="button" class="admin-tab" data-tab="tab-id-photo">ছবি ও আইডি কার্ড</button>
+          <button type="button" class="admin-tab" data-tab="tab-people">শিক্ষক ও গ্যালারি</button>
+          <button type="button" class="admin-tab" data-tab="tab-config">প্রতিষ্ঠান ও কনফিগ</button>
+          <button type="button" class="admin-tab" data-tab="tab-inbox">আবেদন ও বার্তা</button>
         </div>
 
-        <!-- Add / Edit Student -->
-        <div id="tab-student" class="admin-tab-panel active">
-          <h4>Add New Student or Edit Existing Student</h4>
-          <div class="form-grid" style="margin-bottom:14px;">
-            <label>Load by Student ID <input type="text" id="lookupStudentId" placeholder="e.g. 7537778" /></label>
-            <label>Or Class + Roll <input type="text" id="lookupStudentRoll" placeholder="Roll (e.g. 25)" /></label>
-            <div class="full admin-actions-inline">
-              <button type="button" id="loadStudentBtn" class="btn btn-outline">Load Student for Edit</button>
-              <button type="button" id="clearStudentFormBtn" class="btn btn-outline">Clear Form (New Student)</button>
-            </div>
-          </div>
+        <!-- 1. Notice Tab -->
+        <div id="tab-notice" class="admin-tab-panel active">
+          <h4>নতুন নোটিশ যুক্ত করুন</h4>
+          <form id="adminNoticeForm" class="form-grid">
+            <label>ক্যাটাগরি <input type="text" name="category" value="ভর্তি" required /></label>
+            <label>তারিখ <input type="text" name="date" placeholder="যেমন: ১৫ ডিসেম্বর ২০২৬" /></label>
+            <label class="full">শিরোনাম * <input type="text" name="title" required placeholder="নোটিশের শিরোনাম" /></label>
+            <label class="full">বিস্তারিত বিবরণ <textarea name="details" rows="3" placeholder="বিস্তারিত লিখুন..."></textarea></label>
+            <div class="full"><button type="submit" class="btn btn-primary">নোটিশ সেভ করুন</button></div>
+          </form>
+          <p id="adminNoticeMsg" class="form-msg"></p>
+        </div>
+
+        <!-- 2. Student Tab -->
+        <div id="tab-student" class="admin-tab-panel">
+          <h4>নতুন শিক্ষার্থী যুক্ত করুন (Students শিট)</h4>
           <form id="adminStudentForm" class="form-grid">
-            <label>Student ID * <input type="text" id="stStudentId" name="studentId" required placeholder="e.g. 7537778" /></label>
-            <label>Roll * <input type="text" id="stRoll" name="roll" required placeholder="e.g. 25" /></label>
-            <label>Student Name * <input type="text" id="stName" name="name" required placeholder="Full Name" /></label>
-            <label>Father Name <input type="text" id="stFatherName" name="fatherName" placeholder="Father Name" /></label>
-            <label>Mother Name <input type="text" id="stMotherName" name="motherName" placeholder="Mother Name" /></label>
-            <label>Class *
-              <select id="stClass" name="className" required>
-                <option value="6">Class 6</option>
-                <option value="7">Class 7</option>
-                <option value="8">Class 8</option>
-                <option value="9">Class 9</option>
-                <option value="10">Class 10</option>
+            <label>শিক্ষার্থীর নাম * <input type="text" name="name" required placeholder="পূর্ণ নাম" /></label>
+            <label>শ্রেণি *
+              <select name="className" required>
+                <option value="6">ষষ্ঠ শ্রেণি (6)</option>
+                <option value="7">সপ্তম শ্রেণি (7)</option>
+                <option value="8">অষ্টম শ্রেণি (8)</option>
+                <option value="9">নবম শ্রেণি (9)</option>
+                <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>Section
-              <select id="stSection" name="section">
-                <option value="A">A</option>
-                <option value="B">B</option>
-                <option value="C Male">C Male</option>
-                <option value="C Female">C Female</option>
-              </select>
-            </label>
-            <label>Division / Group
-              <select id="stGroup" name="groupName">
-                <option value="General">General</option>
-                <option value="Science">Science</option>
-                <option value="Humanities">Humanities</option>
-                <option value="Business Studies">Business Studies</option>
-              </select>
-            </label>
-            <label>Registration No <input type="text" id="stRegNo" name="registrationNo" placeholder="Registration No" /></label>
-            <label>Blood Group <input type="text" id="stBloodGroup" name="bloodGroup" placeholder="e.g. O+" /></label>
-            <label>Guardian Phone <input type="text" id="stPhone" name="guardianPhone" placeholder="017XXXXXXXX" /></label>
-            <label>Status
-              <select id="stStatus" name="status">
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-            </label>
-            <label>Photo URL (or Upload below) <input type="text" id="stPhotoUrl" name="photoUrl" placeholder="https://drive.google.com/..." /></label>
-            <label>Upload Photo File <input type="file" id="stPhotoFile" accept="image/*" /></label>
-            <div class="full admin-actions-inline">
-              <button type="button" id="stUploadPhotoBtn" class="btn btn-outline">Upload Selected Photo</button>
-              <button type="submit" class="btn btn-primary">Save Student (Add / Update)</button>
-            </div>
+            <label>শাখা <input type="text" name="section" value="A" placeholder="A / B / C Male" /></label>
+            <label>বিভাগ <input type="text" name="group" value="General" placeholder="General / Science / Humanities" /></label>
+            <label>রোল নম্বর * <input type="text" name="roll" required placeholder="যেমন: 26" /></label>
+            <label>স্টুডেন্ট আইডি <input type="text" name="studentId" placeholder="খালি রাখলে অটো তৈরি হবে" /></label>
+            <label>পিতার নাম <input type="text" name="fatherName" /></label>
+            <label>মাতার নাম <input type="text" name="motherName" /></label>
+            <label>অভিভাবকের মোবাইল <input type="text" name="guardianPhone" /></label>
+            <label>রেজিস্ট্রেশন নম্বর <input type="text" name="registrationNo" /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">শিক্ষার্থী সেভ করুন</button></div>
           </form>
           <p id="adminStudentMsg" class="form-msg"></p>
         </div>
 
-        <!-- Marks Entry -->
+        <!-- 3. Marks Tab -->
         <div id="tab-marks" class="admin-tab-panel">
-          <h4>Marks Entry</h4>
+          <h4>বিষয়ভিত্তিক নম্বর এন্ট্রি (Marks শিট)</h4>
           <div class="form-grid">
-            <label>Exam
+            <label>পরীক্ষা
               <select id="marksExamSelect">
                 <option value="Annual Examination">Annual Examination</option>
                 <option value="Half Yearly Examination">Half Yearly Examination</option>
@@ -293,49 +338,44 @@
                 <option value="Pre-Test Examination">Pre-Test Examination</option>
               </select>
             </label>
-            <label>Year <input type="text" id="marksYearInput" value="2026" /></label>
-            <label>Class
+            <label>বছর <input type="text" id="marksYearInput" value="2026" /></label>
+            <label>শ্রেণি
               <select id="marksClassSelect">
-                <option value="6">Class 6</option>
-                <option value="7">Class 7</option>
-                <option value="8">Class 8</option>
-                <option value="9">Class 9</option>
-                <option value="10">Class 10</option>
+                <option value="6">ষষ্ঠ শ্রেণি (6)</option>
+                <option value="7">সপ্তম শ্রেণি (7)</option>
+                <option value="8">অষ্টম শ্রেণি (8)</option>
+                <option value="9">নবম শ্রেণি (9)</option>
+                <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>Section
-              <select id="marksSectionInput">
-                <option value="">All Sections</option>
+            <label>শাখা <select id="marksSectionInput">
+                <option value="">সকল শাখা</option>
                 <option value="A">A</option>
                 <option value="B">B</option>
                 <option value="C Male">C Male</option>
                 <option value="C Female">C Female</option>
+              </select></label>
+            <label>বিভাগ <input type="text" id="marksGroupInput" placeholder="সকল বা Science/General" /></label>
+            <label>বিষয়
+              <select id="marksSubjectSelect">
+                <option value="">আগে লোড করুন</option>
               </select>
             </label>
-            <label>Division / Group
-              <select id="marksGroupSelect">
-                <option value="">All Divisions</option>
-                <option value="General">General</option>
-                <option value="Science">Science</option>
-                <option value="Humanities">Humanities</option>
-                <option value="Business Studies">Business Studies</option>
-              </select>
-            </label>
-            <label>Subject Code <input type="text" id="marksSubjectCodeInput" placeholder="e.g. 101" /></label>
             <div class="full admin-actions-inline">
-              <button type="button" id="loadMarksBtn" class="btn btn-outline">Load Students</button>
-              <button type="button" id="saveMarksBtn" class="btn btn-primary">Save Marks</button>
+              <button type="button" id="loadMarksBtn" class="btn btn-outline">শিক্ষার্থী ও বিষয় লোড করুন</button>
+              <button type="button" id="saveMarksBtn" class="btn btn-primary">সকল নম্বর সেভ করুন</button>
             </div>
           </div>
+          <div id="marksTableWrap" class="table-wrap" style="margin-top:14px;"></div>
           <p id="adminMarksMsg" class="form-msg"></p>
-          <div id="marksTableWrap" class="table-wrap"></div>
         </div>
 
-        <!-- Tabulation & Marksheet -->
+
+        <!-- 3B. Tabulation Sheet, Single Mark Sheet, All Mark Sheets -->
         <div id="tab-sheets" class="admin-tab-panel">
-          <h4>Tabulation Sheet &amp; Marksheet Download / Print</h4>
+          <h4>Tabulation Sheet ও Mark Sheet ডাউনলোড/প্রিন্ট</h4>
           <div class="form-grid">
-            <label>Exam
+            <label>পরীক্ষা
               <select id="sheetExamSelect">
                 <option value="Annual Examination">Annual Examination</option>
                 <option value="Half Yearly Examination">Half Yearly Examination</option>
@@ -343,51 +383,51 @@
                 <option value="Pre-Test Examination">Pre-Test Examination</option>
               </select>
             </label>
-            <label>Year <input type="text" id="sheetYearInput" value="2026" /></label>
-            <label>Class
+            <label>বছর <input type="text" id="sheetYearInput" value="2026" /></label>
+            <label>শ্রেণি
               <select id="sheetClassSelect">
-                <option value="6">Class 6</option>
-                <option value="7">Class 7</option>
-                <option value="8">Class 8</option>
-                <option value="9">Class 9</option>
-                <option value="10">Class 10</option>
+                <option value="6">ষষ্ঠ শ্রেণি (6)</option>
+                <option value="7">সপ্তম শ্রেণি (7)</option>
+                <option value="8">অষ্টম শ্রেণি (8)</option>
+                <option value="9">নবম শ্রেণি (9)</option>
+                <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>Section
-              <select id="sheetSectionInput">
-                <option value="">All Sections</option>
+            <label>শাখা <select id="sheetSectionInput">
+                <option value="">সকল শাখা</option>
                 <option value="A">A</option>
                 <option value="B">B</option>
                 <option value="C Male">C Male</option>
                 <option value="C Female">C Female</option>
-              </select>
-            </label>
-            <label>Division / Group
+              </select></label>
+            <label>বিভাগ (Division)
               <select id="sheetGroupSelect">
-                <option value="">All Divisions</option>
+                <option value="">সকল বিভাগ</option>
                 <option value="General">General</option>
                 <option value="Science">Science</option>
                 <option value="Humanities">Humanities</option>
                 <option value="Business Studies">Business Studies</option>
               </select>
             </label>
-            <label>Single Marksheet Roll or ID <input type="text" id="sheetSingleRollInput" placeholder="Roll or StudentID" /></label>
+            <label>একক মার্কশিটের রোল বা ID <input type="text" id="sheetSingleRollInput" placeholder="রোল বা StudentID" /></label>
             <div class="full admin-actions-inline">
-              <button type="button" id="previewTabulationBtn" class="btn btn-primary">View / Print Tabulation</button>
-              <button type="button" id="downloadTabulationCsvBtn" class="btn btn-outline">Download Tabulation CSV</button>
-              <button type="button" id="previewSingleMarksheetBtn" class="btn btn-outline">Single Marksheet</button>
-              <button type="button" id="previewAllMarksheetsBtn" class="btn btn-outline">All Marksheets</button>
+              <button type="button" id="previewTabulationBtn" class="btn btn-primary">Tabulation Sheet দেখুন/প্রিন্ট</button>
+              <button type="button" id="downloadTabulationCsvBtn" class="btn btn-outline">Tabulation Sheet ডাউনলোড (CSV)</button>
+              <button type="button" id="viewNumberSheetBtn" class="btn btn-primary">Number Sheet (View / Print)</button>
+              <button type="button" id="downloadNumberSheetCsvBtn" class="btn btn-outline">Number Sheet (CSV)</button>
+              <button type="button" id="previewSingleMarksheetBtn" class="btn btn-outline">একক Mark Sheet দেখুন/প্রিন্ট</button>
+              <button type="button" id="previewAllMarksheetsBtn" class="btn btn-outline">সব Mark Sheet দেখুন/প্রিন্ট</button>
             </div>
           </div>
           <p id="adminSheetsMsg" class="form-msg"></p>
           <div id="printableMarksheetsArea" class="printable-area" style="margin-top:14px;"></div>
         </div>
 
-        <!-- Admit Card, Seat Card & Exam Attendance -->
+        <!-- 3C. Exam Admit Card & Exam Attendance Sheet -->
         <div id="tab-admit-att" class="admin-tab-panel">
-          <h4>Exam Admit Card, Seat Card &amp; Exam Attendance Sheet</h4>
+          <h4>Exam Admit Card ও Exam Attendance Sheet</h4>
           <div class="form-grid">
-            <label>Exam
+            <label>পরীক্ষা
               <select id="aaExamSelect">
                 <option value="Annual Examination">Annual Examination</option>
                 <option value="Half Yearly Examination">Half Yearly Examination</option>
@@ -395,77 +435,73 @@
                 <option value="Pre-Test Examination">Pre-Test Examination</option>
               </select>
             </label>
-            <label>Year <input type="text" id="aaYearInput" value="2026" /></label>
-            <label>Class
+            <label>বছর <input type="text" id="aaYearInput" value="2026" /></label>
+            <label>শ্রেণি
               <select id="aaClassSelect">
-                <option value="6">Class 6</option>
-                <option value="7">Class 7</option>
-                <option value="8">Class 8</option>
-                <option value="9">Class 9</option>
-                <option value="10">Class 10</option>
+                <option value="6">ষষ্ঠ শ্রেণি (6)</option>
+                <option value="7">সপ্তম শ্রেণি (7)</option>
+                <option value="8">অষ্টম শ্রেণি (8)</option>
+                <option value="9">নবম শ্রেণি (9)</option>
+                <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>Section
-              <select id="aaSectionInput">
-                <option value="">All Sections</option>
+            <label>শাখা <select id="aaSectionInput">
+                <option value="">সকল শাখা</option>
                 <option value="A">A</option>
                 <option value="B">B</option>
                 <option value="C Male">C Male</option>
                 <option value="C Female">C Female</option>
-              </select>
-            </label>
-            <label>Division / Group
+              </select></label>
+            <label>বিভাগ (Division)
               <select id="aaGroupSelect">
-                <option value="">All Divisions</option>
+                <option value="">সকল বিভাগ</option>
                 <option value="General">General</option>
                 <option value="Science">Science</option>
                 <option value="Humanities">Humanities</option>
                 <option value="Business Studies">Business Studies</option>
               </select>
             </label>
-            <label>Roll Range (From - To)
+            <label>রোল রেঞ্জ (শুরু - শেষ)
               <div style="display:flex;gap:6px;">
                 <input type="text" id="aaRollFrom" placeholder="From" style="width:50%;" />
                 <input type="text" id="aaRollTo" placeholder="To" style="width:50%;" />
               </div>
             </label>
             <div class="full admin-actions-inline">
-              <button type="button" id="genAdmitCardBtn" class="btn btn-primary">Generate Admit Card</button>
-              <button type="button" id="genExamAttBtn" class="btn btn-outline">Exam Attendance Sheet</button>
-              <button type="button" id="genSeatCardBtn" class="btn btn-outline">Generate Seat Card</button>
-              <button type="button" id="printAaBtn" class="btn btn-outline">Print (A4)</button>
+              <button type="button" id="genAdmitCardBtn" class="btn btn-primary">Exam Admit Card তৈরি করুন</button>
+              <button type="button" id="genExamAttBtn" class="btn btn-outline">Exam Attendance Sheet তৈরি করুন</button>
+              <button type="button" id="genSeatCardBtn" class="btn btn-outline">Seat Card তৈরি করুন</button>
+              <button type="button" id="printAaBtn" class="btn btn-outline">প্রিন্ট করুন</button>
             </div>
           </div>
           <p id="adminAaMsg" class="form-msg"></p>
           <div id="printableAaArea" class="printable-area" style="margin-top:14px;"></div>
         </div>
 
-        <!-- Regular Student Attendance -->
+        <!-- 3D. Regular Student Attendance -->
         <div id="tab-daily-att" class="admin-tab-panel">
-          <h4>Regular Student Attendance</h4>
+          <h4>নিয়মিত শিক্ষার্থী হাজিরা (Regular Student Attendance)</h4>
           <div class="form-grid">
-            <label>Date <input type="date" id="dailyAttDate" /></label>
-            <label>Class
+            <label>তারিখ <input type="date" id="dailyAttDate" /></label>
+            <label>শ্রেণি
               <select id="dailyAttClass">
-                <option value="6">Class 6</option>
-                <option value="7">Class 7</option>
-                <option value="8">Class 8</option>
-                <option value="9">Class 9</option>
-                <option value="10">Class 10</option>
+                <option value="6">ষষ্ঠ শ্রেণি (6)</option>
+                <option value="7">সপ্তম শ্রেণি (7)</option>
+                <option value="8">অষ্টম শ্রেণি (8)</option>
+                <option value="9">নবম শ্রেণি (9)</option>
+                <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>Section
-              <select id="dailyAttSection">
-                <option value="">All Sections</option>
+            <label>শাখা <select id="dailyAttSection">
+                <option value="">সকল শাখা</option>
                 <option value="A">A</option>
                 <option value="B">B</option>
                 <option value="C Male">C Male</option>
                 <option value="C Female">C Female</option>
-              </select>
-            </label>
-            <label>Division / Group
+              </select></label>
+            <label>বিভাগ (Division)
               <select id="dailyAttGroup">
-                <option value="">All Divisions</option>
+                <option value="">সকল বিভাগ</option>
                 <option value="General">General</option>
                 <option value="Science">Science</option>
                 <option value="Humanities">Humanities</option>
@@ -473,40 +509,21 @@
               </select>
             </label>
             <div class="full admin-actions-inline">
-              <button type="button" id="loadDailyAttBtn" class="btn btn-outline">Load Students</button>
-              <button type="button" id="saveDailyAttBtn" class="btn btn-primary">Save Attendance</button>
+              <button type="button" id="loadDailyAttBtn" class="btn btn-outline">শিক্ষার্থী তালিকা লোড করুন</button>
+              <button type="button" id="saveDailyAttBtn" class="btn btn-primary">হাজিরা সেভ করুন</button>
             </div>
           </div>
           <p id="adminDailyAttMsg" class="form-msg"></p>
           <div id="dailyAttTableWrap" class="table-wrap" style="margin-top:14px;"></div>
         </div>
 
-        <!-- Photo Upload & ID Card -->
+        <!-- 3E. Student Photo Add & Student ID Card -->
         <div id="tab-id-photo" class="admin-tab-panel">
-          <h4>Photo Upload (File or URL)</h4>
+          <h4>শিক্ষার্থীর ছবি যুক্ত করুন (Student Photo Add)</h4>
           <form id="studentPhotoForm" class="form-grid">
             <label>Student ID * <input type="text" id="photoStudentId" name="studentId" required placeholder="e.g. 7537778" /></label>
-            <label>Select Photo File <input type="file" id="photoFileInput" accept="image/*" /></label>
-            <label class="full">Or Photo Link (Google Drive / URL) <input type="text" id="photoUrlInput" name="photoUrl" placeholder="https://drive.google.com/file/d/..." /></label>
-            <div class="full"><button type="submit" class="btn btn-primary">Upload &amp; Save Photo</button></div>
-          </form>
-          <p id="studentPhotoMsg" class="form-msg"></p>
-
-          <hr class="divider" />
-          <h4>Student ID Card</h4>
-          <div class="form-grid">
-            <label>Class
-              <select id="idCardClass">
-                <option value="">All Classes</option>
-                <option value="6">Class 6</option>
-                <option value="7">Class 7</option>
-                <option value="8">Class 8</option>
-                <option value="9">Class 9</option>
-                <option value="10">Class 10</option>
-              </select>
-            </label>
-            <label>Section
-              <select id="idCardSection">
+            <label>Section (Optional Filter)
+              <select id="photoSectionFilter">
                 <option value="">All Sections</option>
                 <option value="A">A</option>
                 <option value="B">B</option>
@@ -514,82 +531,159 @@
                 <option value="C Female">C Female</option>
               </select>
             </label>
+            <label>Upload Photo File <input type="file" id="photoFileInput" accept="image/*" /></label>
+            <label>Or Photo URL (Google Drive / Link) <input type="text" id="photoUrlInput" name="photoUrl" placeholder="https://drive.google.com/file/d/..." /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">Upload &amp; Save Photo</button></div>
+          </form>
+          <p id="studentPhotoMsg" class="form-msg"></p>
+
+          <hr class="divider" />
+          <h4>Add / Edit Student Record</h4>
+          <div class="form-grid" style="margin-bottom:10px;">
+            <label>Load by Student ID <input type="text" id="lookupStudentId" placeholder="e.g. 7537778" /></label>
+            <label>Or Roll <input type="text" id="lookupStudentRoll" placeholder="e.g. 25" /></label>
+            <div class="full admin-actions-inline">
+              <button type="button" id="loadStudentBtn" class="btn btn-outline">Load Student</button>
+              <button type="button" id="clearStudentFormBtn" class="btn btn-outline">Clear (New Student)</button>
+            </div>
+          </div>
+          <form id="adminStudentEditForm" class="form-grid">
+            <label>Student ID * <input type="text" id="stStudentId" required placeholder="Student ID" /></label>
+            <label>Roll * <input type="text" id="stRoll" required placeholder="Roll" /></label>
+            <label>Student Name * <input type="text" id="stName" required placeholder="Full Name" /></label>
+            <label>Class *
+              <select id="stClass" required>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+              </select>
+            </label>
+            <label>Section
+              <select id="stSection">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select>
+            </label>
             <label>Division / Group
-              <select id="idCardGroup">
-                <option value="">All Divisions</option>
+              <select id="stGroup">
                 <option value="General">General</option>
                 <option value="Science">Science</option>
                 <option value="Humanities">Humanities</option>
                 <option value="Business Studies">Business Studies</option>
               </select>
             </label>
-            <label>Roll or Student ID <input type="text" id="idCardQuery" placeholder="Roll or Student ID" /></label>
+            <label>Father Name <input type="text" id="stFatherName" placeholder="Father Name" /></label>
+            <label>Mother Name <input type="text" id="stMotherName" placeholder="Mother Name" /></label>
+            <label>Registration No <input type="text" id="stRegNo" placeholder="Registration No" /></label>
+            <label>Blood Group <input type="text" id="stBloodGroup" placeholder="e.g. O+" /></label>
+            <label>Guardian Phone <input type="text" id="stPhone" placeholder="017XXXXXXXX" /></label>
+            <label>Status
+              <select id="stStatus">
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+            </label>
+            <label class="full">Photo URL <input type="text" id="stPhotoUrl" placeholder="Photo URL" /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">Save Student (Add / Update)</button></div>
+          </form>
+          <p id="adminStudentEditMsg" class="form-msg"></p>
+          <p id="studentPhotoMsg" class="form-msg"></p>
+
+          <hr class="divider" />
+          <h4>শিক্ষার্থী আইডি কার্ড (Student ID Card)</h4>
+          <div class="form-grid">
+            <label>শ্রেণি
+              <select id="idCardClass">
+                <option value="">সকল শ্রেণি</option>
+                <option value="6">ষষ্ঠ শ্রেণি (6)</option>
+                <option value="7">সপ্তম শ্রেণি (7)</option>
+                <option value="8">অষ্টম শ্রেণি (8)</option>
+                <option value="9">নবম শ্রেণি (9)</option>
+                <option value="10">দশম শ্রেণি (10)</option>
+              </select>
+            </label>
+            <label>শাখা <select id="idCardSection">
+                <option value="">সকল শাখা</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select></label>
+            <label>বিভাগ <input type="text" id="idCardGroup" placeholder="সকল বা Science/General" /></label>
+            <label>রোল বা Student ID <input type="text" id="idCardQuery" placeholder="নির্দিষ্ট রোল বা ID" /></label>
             <div class="full admin-actions-inline">
-              <button type="button" id="genIdCardsBtn" class="btn btn-primary">Generate ID Cards</button>
-              <button type="button" id="printIdCardsBtn" class="btn btn-outline">Print ID Cards</button>
+              <button type="button" id="genIdCardsBtn" class="btn btn-primary">ID Card তৈরি করুন</button>
+              <button type="button" id="printIdCardsBtn" class="btn btn-outline">ID Card প্রিন্ট করুন</button>
             </div>
           </div>
           <p id="idCardMsg" class="form-msg"></p>
           <div id="idCardsPreviewArea" class="id-card-grid" style="margin-top:14px;"></div>
         </div>
 
-        <!-- Notices -->
-        <div id="tab-notice" class="admin-tab-panel">
-          <h4>Publish New Notice</h4>
-          <form id="adminNoticeForm" class="form-grid">
-            <label>Category
-              <select name="category">
-                <option value="General">General</option>
-                <option value="Exam">Exam</option>
-                <option value="Admission">Admission</option>
-                <option value="Holiday">Holiday</option>
-              </select>
-            </label>
-            <label>Published
-              <select name="published">
-                <option value="YES">YES</option>
-                <option value="NO">NO</option>
-              </select>
-            </label>
-            <label class="full">Notice Title * <input type="text" name="title" required placeholder="Notice heading" /></label>
-            <label class="full">Details * <textarea name="details" rows="4" required placeholder="Write notice details..."></textarea></label>
-            <div class="full"><button type="submit" class="btn btn-primary">Publish Notice</button></div>
-          </form>
-          <p id="adminNoticeMsg" class="form-msg"></p>
-        </div>
-
-        <!-- Teachers & Gallery -->
+        <!-- 4. People & Gallery Tab -->
         <div id="tab-people" class="admin-tab-panel">
-          <h4>Add Teacher / Staff</h4>
+          <h4>শিক্ষক/কর্মচারী যুক্ত করুন</h4>
           <form id="adminTeacherForm" class="form-grid">
-            <label>Full Name * <input type="text" name="name" required placeholder="Teacher Name" /></label>
-            <label>Designation * <input type="text" name="designation" required placeholder="Assistant Teacher" /></label>
-            <label>Subject <input type="text" name="subject" placeholder="Mathematics / English" /></label>
-            <label>Phone <input type="text" name="phone" placeholder="017XXXXXXXX" /></label>
-            <label class="full">Photo URL <input type="text" name="photoUrl" placeholder="https://..." /></label>
-            <div class="full"><button type="submit" class="btn btn-primary">Add Teacher</button></div>
+            <label>নাম * <input type="text" name="name" required /></label>
+            <label>পদবি <input type="text" name="designation" value="সহকারী শিক্ষক" /></label>
+            <label>বিষয়/বিভাগ <input type="text" name="subject" /></label>
+            <label>মোবাইল <input type="text" name="phone" /></label>
+            <label class="full">ছবির লিংক (Google Drive বা ডাইরেক্ট URL) <input type="text" name="photoUrl" placeholder="https://drive.google.com/file/d/..." /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">শিক্ষক যুক্ত করুন</button></div>
           </form>
           <p id="adminTeacherMsg" class="form-msg"></p>
 
           <hr class="divider" />
-          <h4>Add Gallery Photo</h4>
+          <h4>গ্যালারিতে নতুন ছবি যুক্ত করুন</h4>
           <form id="adminGalleryForm" class="form-grid">
-            <label>Title * <input type="text" name="title" required placeholder="Photo title" /></label>
-            <label>Category <input type="text" name="category" placeholder="Campus / Event" /></label>
-            <label class="full">Image URL * <input type="text" name="imageUrl" required placeholder="https://..." /></label>
-            <label class="full">Caption <input type="text" name="caption" placeholder="Short caption" /></label>
-            <div class="full"><button type="submit" class="btn btn-primary">Add to Gallery</button></div>
+            <label>শিরোনাম * <input type="text" name="title" required placeholder="যেমন: বার্ষিক ক্রীড়া" /></label>
+            <label>ক্যাটাগরি <input type="text" name="category" value="ক্যাম্পাস" /></label>
+            <label class="full">ছবির লিংক (Google Drive বা ডাইরেক্ট URL) * <input type="text" name="imageUrl" required placeholder="https://drive.google.com/file/d/..." /></label>
+            <label class="full">ক্যাপশন <input type="text" name="caption" /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">গ্যালারিতে যুক্ত করুন</button></div>
           </form>
           <p id="adminGalleryMsg" class="form-msg"></p>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <footer class="footer">
+        <!-- 5. Config Tab -->
+        <div id="tab-config" class="admin-tab-panel">
+          <h4>প্রতিষ্ঠানের তথ্য ও রেজাল্ট পাবলিশ সেটিংস</h4>
+          <form id="adminConfigForm" class="form-grid">
+            <label>প্রতিষ্ঠানের নাম <input type="text" name="school_name" id="cfgSchoolName" /></label>
+            <label>ঠিকানা <input type="text" name="address" id="cfgAddress" /></label>
+            <label>মোবাইল নম্বর <input type="text" name="phone" id="cfgPhone" /></label>
+            <label>ইমেইল <input type="text" name="email" id="cfgEmail" /></label>
+            <label>পাবলিক রেজাল্ট প্রকাশ
+              <select name="publish_result" id="cfgPublishResult">
+                <option value="YES">YES (চালু)</option>
+                <option value="NO">NO (বন্ধ)</option>
+              </select>
+            </label>
+            <label>ডিফল্ট পরীক্ষা <input type="text" name="default_exam" id="cfgDefaultExam" value="Annual Examination" /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">কনফিগ সেভ করুন</button></div>
+          </form>
+          <p id="adminConfigMsg" class="form-msg"></p>
+        </div>
+
+        <!-- 6. Inbox Tab -->
+        <div id="tab-inbox" class="admin-tab-panel">
+          <div class="admin-actions-inline" style="margin-bottom:12px;">
+            <button type="button" id="loadAdmissionsBtn" class="btn btn-outline">ভর্তি আবেদন দেখুন</button>
+            <button type="button" id="loadMessagesBtn" class="btn btn-outline">যোগাযোগ বার্তা দেখুন</button>
+          </div>
+          <div id="adminInboxWrap" class="table-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
     <div class="container footer-inner">
-      <p>© 2026 Juniadaha Secondary School (EIIN: 117465). All rights reserved.</p>
-      <p class="muted">Juniadaha, Bheramara, Kushtia</p>
+      <p>© ২০২৬ জুনিয়াদহ মাধ্যমিক বিদ্যালয় (EIIN: 117465) • হিসনাপাড়া, দৌলতপুর, কুষ্টিয়া</p>
+      <p>01793627286 • bijoyshek361@gmail.com</p>
     </div>
   </footer>
 
