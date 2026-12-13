@@ -348,7 +348,13 @@
                 <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>শাখা <input type="text" id="marksSectionInput" placeholder="সকল বা A/B" /></label>
+            <label>শাখা <select id="marksSectionInput">
+                <option value="">সকল শাখা</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select></label>
             <label>বিভাগ <input type="text" id="marksGroupInput" placeholder="সকল বা Science/General" /></label>
             <label>বিষয়
               <select id="marksSubjectSelect">
@@ -387,7 +393,13 @@
                 <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>শাখা <input type="text" id="sheetSectionInput" placeholder="সকল বা A/B" /></label>
+            <label>শাখা <select id="sheetSectionInput">
+                <option value="">সকল শাখা</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select></label>
             <label>বিভাগ (Division)
               <select id="sheetGroupSelect">
                 <option value="">সকল বিভাগ</option>
@@ -399,7 +411,8 @@
             </label>
             <label>একক মার্কশিটের রোল বা ID <input type="text" id="sheetSingleRollInput" placeholder="রোল বা StudentID" /></label>
             <div class="full admin-actions-inline">
-              <button type="button" id="downloadTabulationCsvBtn" class="btn btn-primary">Tabulation Sheet ডাউনলোড (CSV)</button>
+              <button type="button" id="previewTabulationBtn" class="btn btn-primary">Tabulation Sheet দেখুন/প্রিন্ট</button>
+              <button type="button" id="downloadTabulationCsvBtn" class="btn btn-outline">Tabulation Sheet ডাউনলোড (CSV)</button>
               <button type="button" id="previewSingleMarksheetBtn" class="btn btn-outline">একক Mark Sheet দেখুন/প্রিন্ট</button>
               <button type="button" id="previewAllMarksheetsBtn" class="btn btn-outline">সব Mark Sheet দেখুন/প্রিন্ট</button>
             </div>
@@ -430,7 +443,13 @@
                 <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>শাখা <input type="text" id="aaSectionInput" value="A" placeholder="A / B / C Male" /></label>
+            <label>শাখা <select id="aaSectionInput">
+                <option value="">সকল শাখা</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select></label>
             <label>বিভাগ (Division)
               <select id="aaGroupSelect">
                 <option value="">সকল বিভাগ</option>
@@ -470,7 +489,13 @@
                 <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>শাখা <input type="text" id="dailyAttSection" placeholder="সকল বা A/B" /></label>
+            <label>শাখা <select id="dailyAttSection">
+                <option value="">সকল শাখা</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select></label>
             <label>বিভাগ (Division)
               <select id="dailyAttGroup">
                 <option value="">সকল বিভাগ</option>
@@ -512,7 +537,13 @@
                 <option value="10">দশম শ্রেণি (10)</option>
               </select>
             </label>
-            <label>শাখা <input type="text" id="idCardSection" placeholder="সকল বা A/B" /></label>
+            <label>শাখা <select id="idCardSection">
+                <option value="">সকল শাখা</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select></label>
             <label>বিভাগ <input type="text" id="idCardGroup" placeholder="সকল বা Science/General" /></label>
             <label>রোল বা Student ID <input type="text" id="idCardQuery" placeholder="নির্দিষ্ট রোল বা ID" /></label>
             <div class="full admin-actions-inline">

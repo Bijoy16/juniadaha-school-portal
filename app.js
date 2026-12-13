@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwhUmoEhq6QwS05N_2o-RBvQbltZc1oBw2WUWnH6Kqo5QdJWHFhkSEqLhMWKmPtQb8/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2vepHARTIE5ZByAygDvhK3HWW0-6Sq0DRAoP1lyi5qBP5N1baNFGCpgqhm7r-ygfG/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -654,28 +654,142 @@ function renderMarksheetHtml(schoolName, schoolAddr, exam, year, st) {
     <div class="marksheet-box">
       <div class="marksheet-head">
         <h4 style="margin:0;">${escapeHtml(schoolName || "Juniadaha Secondary School")}</h4>
-        <div class="muted">${escapeHtml(schoolAddr || "")} • ${escapeHtml(exam)} (${escapeHtml(year)})</div>
+        <div class="muted">${escapeHtml(schoolAddr || "Juniadaha, Bheramara, Kushtia")} • ESTD: 1872 | EIIN NO: 117465</div>
+        <div style="margin-top:4px;font-weight:700;">ACADEMIC TRANSCRIPT/MARKSHEET</div>
+        <div class="muted">${escapeHtml(exam)} - ${escapeHtml(year)}</div>
       </div>
-      <p><strong>নাম:</strong> ${escapeHtml(st.name || "")} | <strong>রোল:</strong> ${escapeHtml(st.roll || "")} | <strong>ID:</strong> ${escapeHtml(st.studentId || "")} | <strong>বিভাগ:</strong> ${escapeHtml(st.group || "")}</p>
+      <div class="ms-meta-grid">
+        <div><strong>Student Name:</strong> ${escapeHtml(st.name || "")}</div>
+        <div><strong>Class:</strong> ${escapeHtml(st.className || "")}</div>
+        <div><strong>Father Name:</strong> ${escapeHtml(st.fatherName || "")}</div>
+        <div><strong>Section:</strong> ${escapeHtml(st.section || "")}</div>
+        <div><strong>Mother Name:</strong> ${escapeHtml(st.motherName || "")}</div>
+        <div><strong>Group:</strong> ${escapeHtml(st.group || "")}</div>
+        <div><strong>Student ID:</strong> ${escapeHtml(st.studentId || "")}</div>
+        <div><strong>Roll:</strong> ${escapeHtml(st.roll || "")}</div>
+        <div><strong>Registration No:</strong> ${escapeHtml(st.registrationNo || "")}</div>
+        <div><strong>Merit:</strong> ${escapeHtml(st.merit ? "Merit " + st.merit : "See class tabulation")}</div>
+      </div>
       <table class="data-table">
-        <thead><tr><th>Subject</th><th>CQ</th><th>MCQ</th><th>Practical</th><th>Total</th><th>Grade</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Subject</th>
+            <th>Full Marks</th>
+            <th>CQ</th>
+            <th>MCQ</th>
+            <th>Practical</th>
+            <th>Total</th>
+            <th>Grade</th>
+            <th>Result</th>
+          </tr>
+        </thead>
         <tbody>
           ${subs.map(s => `
             <tr>
               <td>${escapeHtml(s.name || "")}</td>
+              <td>${escapeHtml(s.full ?? 0)}</td>
               <td>${escapeHtml(s.cq ?? 0)}</td>
               <td>${escapeHtml(s.mcq ?? 0)}</td>
               <td>${escapeHtml(s.practical ?? 0)}</td>
               <td><strong>${escapeHtml(s.total ?? 0)}</strong></td>
               <td>${escapeHtml(s.grade || "-")}</td>
+              <td>${escapeHtml(s.displayPass || (s.passStatus === false ? "FAIL" : "PASS"))}</td>
             </tr>
           `).join("")}
         </tbody>
       </table>
-      <p style="margin-top:10px;"><strong>Result:</strong> ${escapeHtml(st.result || "")} | <strong>GPA:</strong> ${escapeHtml(st.gpa || "0.00")} | <strong>Grade:</strong> ${escapeHtml(st.grade || "")} | <strong>Total:</strong> ${escapeHtml(st.total ?? 0)} | <strong>Merit:</strong> ${escapeHtml(st.merit || "-")}</p>
+      <div class="ms-summary-row">
+        <div><strong>Total:</strong> ${escapeHtml(st.total ?? 0)}/${escapeHtml(st.full ?? 0)}</div>
+        <div><strong>Percentage:</strong> ${escapeHtml(st.percentage || "0.00")}%</div>
+        <div><strong>GPA:</strong> ${escapeHtml(st.gpa || "0.00")}</div>
+        <div><strong>Grade:</strong> ${escapeHtml(st.grade || "-")}</div>
+        <div><strong>Final Result:</strong> <strong>${escapeHtml(st.result || "")}</strong></div>
+      </div>
+      <div class="ms-sign-row">
+        <span>Class Teacher</span>
+        <span>Head Teacher</span>
+      </div>
+      <div class="muted" style="text-align:center;font-size:11px;margin-top:8px;">This is a computer-generated marksheet. Verify with the school authority.</div>
     </div>
   `;
 }
+
+function renderTabulationHtml(data) {
+  const subjects = Array.isArray(data.subjects) ? data.subjects : [];
+  const students = Array.isArray(data.students) ? data.students : [];
+  return `
+    <div class="marksheet-box">
+      <div class="marksheet-head">
+        <h4 style="margin:0;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</h4>
+        <div class="muted">${escapeHtml(data.school?.address || "Juniadaha, Bheramara, Kushtia")}</div>
+        <div style="margin-top:4px;font-weight:700;">TABULATION SHEET</div>
+        <div class="muted">${escapeHtml(data.exam)} - ${escapeHtml(data.year)} | Class: ${escapeHtml(data.className)} | Section: ${escapeHtml(data.section || "All")} | Group: ${escapeHtml(data.groupName || "All")}</div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table tab-sheet-table">
+          <thead>
+            <tr>
+              <th>Merit</th>
+              <th>Roll</th>
+              <th>Student Name</th>
+              ${subjects.map(sub => `<th>${escapeHtml(sub.name)} (${escapeHtml(sub.full || "")})</th>`).join("")}
+              <th>Total</th>
+              <th>GPA</th>
+              <th>Grade</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${students.map(st => {
+              const byCode = {};
+              (st.subjects || []).forEach(s => { byCode[s.code] = s; });
+              return `
+                <tr>
+                  <td>${escapeHtml(st.merit || "")}</td>
+                  <td>${escapeHtml(st.roll || "")}</td>
+                  <td><strong>${escapeHtml(st.name || "")}</strong></td>
+                  ${subjects.map(sub => {
+                    const item = byCode[sub.code];
+                    if (!item || item.selected === false) return `<td></td>`;
+                    const markText = item.total ?? 0;
+                    const grdText = item.grade ? ` (${item.grade})` : "";
+                    return `<td>${escapeHtml(markText)}${escapeHtml(grdText)}</td>`;
+                  }).join("")}
+                  <td><strong>${escapeHtml(st.total ?? 0)}</strong></td>
+                  <td>${escapeHtml(st.gpa || "0.00")}</td>
+                  <td>${escapeHtml(st.grade || "-")}</td>
+                  <td><strong>${escapeHtml(st.result || "")}</strong></td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+document.getElementById("previewTabulationBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminSheetsMsg");
+  const area = document.getElementById("printableMarksheetsArea");
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Tabulation Sheet লোড হচ্ছে...";
+  const data = await callAdminApi("get_tabulation_bundle", {
+    exam: document.getElementById("sheetExamSelect").value,
+    year: document.getElementById("sheetYearInput").value,
+    className: document.getElementById("sheetClassSelect").value,
+    section: document.getElementById("sheetSectionInput").value.trim(),
+    groupName: document.getElementById("sheetGroupSelect").value.trim()
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Tabulation Sheet লোড করা যায়নি।";
+    return;
+  }
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `${(data.students || []).length} জন শিক্ষার্থীর Tabulation Sheet প্রস্তুত।`;
+  area.innerHTML = renderTabulationHtml(data);
+});
 
 document.getElementById("downloadTabulationCsvBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminSheetsMsg");
