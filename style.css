@@ -733,3 +733,120 @@ input, select, textarea {
   padding: 6px 8px;
   white-space: nowrap;
 }
+
+
+.a4-sheet {
+  max-width: 210mm;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.ms-head-flex {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ms-head-center {
+  flex: 1;
+  text-align: center;
+}
+
+.ms-school-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+}
+
+.ms-school-logo {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.ms-student-photo {
+  width: 72px;
+  height: 86px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.ms-student-photo-placeholder {
+  width: 72px;
+  height: 86px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.seat-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.seat-card {
+  border: 1.5px solid #111827;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+  break-inside: avoid;
+}
+
+.seat-card-school {
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.seat-card-sub {
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.seat-card-roll {
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+  padding: 6px 0;
+  border-top: 1px dashed var(--border);
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 8px;
+}
+
+.seat-card-info {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+  .a4-sheet, .admit-card, .marksheet-box {
+    max-width: 100% !important;
+    width: 100% !important;
+    box-shadow: none !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  .seat-card-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+}

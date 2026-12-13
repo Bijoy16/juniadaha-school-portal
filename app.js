@@ -1,668 +1,413 @@
-// আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2vepHARTIE5ZByAygDvhK3HWW0-6Sq0DRAoP1lyi5qBP5N1baNFGCpgqhm7r-ygfG/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbww4Gs8O_GBPFCALtJi0VOLbM1f2b1iN6lnqMP97yjvi9KSF8B82H786lUzyE0xdLpv/exec";
 
-const FALLBACK_NOTICES = [
-  {
-    date: "১৩ ডিসেম্বর ২০২৬",
-    category: "ভর্তি",
-    title: "২০২৭ শিক্ষাবর্ষে ভর্তি বিজ্ঞপ্তি ও অনলাইন আবেদন",
-    details: "আগামী ১৫ ডিসেম্বর ২০২৬ তারিখের মধ্যে ষষ্ঠ থেকে নবম শ্রেণিতে ভর্তির আবেদন সম্পন্ন করার জন্য অনুরোধ করা যাচ্ছে। ভর্তি পরীক্ষা ২২ ডিসেম্বর ২০২৬ অনুষ্ঠিত হবে।"
-  },
-  {
-    date: "০৫ ডিসেম্বর ২০২৬",
-    category: "পরীক্ষা",
-    title: "বার্ষিক পরীক্ষার ফলাফল ও মার্কশিট সংগ্রহ প্রসঙ্গে",
-    details: "সংশ্লিষ্ট শ্রেণির ফলাফল প্রকাশের পর রোল বা আইডি দিয়ে অনলাইনে যাচাই করা যাবে।"
-  }
-];
-
-const FALLBACK_TEACHERS = [
-  { name: "প্রধান শিক্ষক (সংযুক্ত)", designation: "প্রধান শিক্ষক", subject: "প্রশাসন ও একাডেমিক", phone: "" },
-  { name: "সহকারী শিক্ষকবৃন্দ", designation: "সহকারী শিক্ষক", subject: "বাংলা, ইংরেজি, গণিত ও বিজ্ঞান", phone: "" },
-  { name: "অফিস সহকারী / কর্মচারী", designation: "কর্মচারী", subject: "অফিস ও ক্যাম্পাস পরিচালনা", phone: "" }
-];
-
-const FALLBACK_GALLERY = [
-  { title: "বিদ্যালয় ভবন ও প্রাঙ্গণ", category: "ক্যাম্পাস", caption: "জুনিয়াদহ মাধ্যমিক বিদ্যালয়ের মূল ক্যাম্পাস", imageUrl: "" },
-  { title: "বার্ষিক ক্রীড়া ও সাংস্কৃতিক অনুষ্ঠান", category: "অনুষ্ঠান", caption: "শিক্ষার্থীদের অংশগ্রহণে নিয়মিত সহশিক্ষা কার্যক্রম", imageUrl: "" },
-  { title: "ডিজিটাল শ্রেণিকক্ষ ও ল্যাব", category: "সুবিধা", caption: "আধুনিক শিক্ষা ও তথ্যপ্রযুক্তি ব্যবহার", imageUrl: "" }
-];
+let ADMIN_PASSWORD = "";
 
 function escapeHtml(str) {
-  return String(str || "")
+  return String(str ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
 
-function renderNotices(notices) {
-  const listEl = document.getElementById("noticeList");
-  const statusEl = document.getElementById("noticeStatus");
-  const items = (notices && notices.length) ? notices : FALLBACK_NOTICES;
-
-  listEl.innerHTML = items.map(n => `
-    <div class="notice-item">
-      <div class="notice-meta">
-        <span class="notice-tag">${escapeHtml(n.category || "নোটিশ")}</span>
-        <span>${escapeHtml(n.date || "")}</span>
-      </div>
-      <h3>${escapeHtml(n.title || "")}</h3>
-      <p class="muted">${escapeHtml(n.details || "")}</p>
-    </div>
-  `).join("");
-
-  statusEl.textContent = `মোট ${items.length}টি বিজ্ঞপ্তি`;
+async function callPublicApi(paramsObj) {
+  const qs = new URLSearchParams(paramsObj).toString();
+  const res = await fetch(`${API_URL}?${qs}`);
+  return await res.json();
 }
-
-function renderTeachers(teachers) {
-  const gridEl = document.getElementById("teacherGrid");
-  const statusEl = document.getElementById("teacherStatus");
-  const items = (teachers && teachers.length) ? teachers : FALLBACK_TEACHERS;
-
-  gridEl.innerHTML = items.map(t => {
-    const initial = escapeHtml((t.name || "শি").trim().charAt(0) || "শি");
-    const avatarHtml = t.photoUrl
-      ? `<img src="${escapeHtml(t.photoUrl)}" alt="${escapeHtml(t.name)}" class="teacher-avatar" />`
-      : `<div class="teacher-avatar">${initial}</div>`;
-    return `
-      <div class="teacher-card">
-        ${avatarHtml}
-        <h3>${escapeHtml(t.name)}</h3>
-        <div class="teacher-role">${escapeHtml(t.designation || "শিক্ষক")}</div>
-        <p class="muted">${escapeHtml(t.subject || "")}</p>
-        ${t.phone ? `<p class="muted">মোবাইল: ${escapeHtml(t.phone)}</p>` : ""}
-      </div>
-    `;
-  }).join("");
-
-  statusEl.textContent = `মোট ${items.length} জন`;
-}
-
-function renderGallery(gallery) {
-  const gridEl = document.getElementById("galleryGrid");
-  const statusEl = document.getElementById("galleryStatus");
-  const items = (gallery && gallery.length) ? gallery : FALLBACK_GALLERY;
-
-  gridEl.innerHTML = items.map(g => {
-    const mediaHtml = g.imageUrl
-      ? `<img src="${escapeHtml(g.imageUrl)}" alt="${escapeHtml(g.title)}" class="gallery-thumb" />`
-      : `<div class="gallery-placeholder">${escapeHtml(g.category || "ক্যাম্পাস")} • ${escapeHtml(g.title || "")}</div>`;
-    return `
-      <div class="gallery-card">
-        ${mediaHtml}
-        <div class="gallery-body">
-          <h3>${escapeHtml(g.title || "ক্যাম্পাস ছবি")}</h3>
-          <p class="muted">${escapeHtml(g.caption || "")}</p>
-        </div>
-      </div>
-    `;
-  }).join("");
-
-  statusEl.textContent = `মোট ${items.length}টি ছবি/আইটেম`;
-}
-
-function applyPublishControl(ctrl) {
-  const badge = document.getElementById("publishBadge");
-  if (!ctrl) return;
-  if (ctrl.allowPublicResult === false) {
-    badge.textContent = "রেজাল্ট প্রকাশ সাময়িক বন্ধ";
-    badge.className = "publish-badge paused";
-  } else {
-    badge.textContent = "পাবলিশড রেজাল্ট সক্রিয়";
-    badge.className = "publish-badge";
-  }
-  if (ctrl.defaultExam) {
-    const sel = document.getElementById("examSelect");
-    const exists = Array.from(sel.options).some(o => o.value === ctrl.defaultExam);
-    if (exists) sel.value = ctrl.defaultExam;
-  }
-}
-
-function isConfiguredUrl() {
-  return APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE");
-}
-
-async function loadPortalData() {
-  renderNotices(FALLBACK_NOTICES);
-  renderTeachers(FALLBACK_TEACHERS);
-  renderGallery(FALLBACK_GALLERY);
-
-  if (!isConfiguredUrl()) return;
-
-  try {
-    const res = await fetch(`${APPS_SCRIPT_URL}?api=1&action=portal`);
-    const data = await res.json();
-    if (data && data.ok) {
-      if (data.school) {
-        if (data.school.logoUrl) {
-          const logoEl = document.getElementById("schoolLogo");
-          if (logoEl) {
-            logoEl.src = data.school.logoUrl;
-            logoEl.style.display = "block";
-            logoEl.onerror = function() { this.style.display = "none"; };
-          }
-        }
-        if (data.school.name) document.getElementById("schoolTitle").textContent = data.school.name;
-        if (data.school.address) {
-          document.getElementById("schoolAddress").textContent = data.school.address;
-          const subEl = document.getElementById("schoolSubtitle");
-          if (subEl) subEl.textContent = `${data.school.address} • প্রতিষ্ঠিত: ১৮৭২`;
-        }
-        if (data.school.phone) document.getElementById("schoolPhone").textContent = data.school.phone;
-        if (data.school.email) document.getElementById("schoolEmail").textContent = data.school.email;
-      }
-      if (data.admission) {
-        if (data.admission.title) document.getElementById("admissionTitle").textContent = data.admission.title;
-        if (data.admission.applicationDeadline) document.getElementById("deadlineText").textContent = data.admission.applicationDeadline;
-        if (data.admission.admissionTestDate) document.getElementById("testDateText").textContent = data.admission.admissionTestDate;
-      }
-      applyPublishControl(data.publishControl);
-      renderNotices(data.notices || []);
-      renderTeachers(data.teachers || []);
-      renderGallery(data.gallery || []);
-    }
-  } catch (err) {
-    // Keep fallback data on network error
-  }
-}
-
-document.getElementById("admissionForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("admissionMsg");
-  msgEl.className = "form-msg";
-
-  if (!isConfiguredUrl()) {
-    msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "আগে app.js ফাইলে APPS_SCRIPT_URL সেট করুন।";
-    return;
-  }
-
-  const payload = Object.fromEntries(new FormData(e.target).entries());
-  payload.type = "admission";
-  payload.session = "2027";
-
-  msgEl.textContent = "আবেদন পাঠানো হচ্ছে...";
-  try {
-    const res = await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (data && data.ok) {
-      msgEl.className = "form-msg msg-ok";
-      msgEl.textContent = data.message || "আবেদন সফলভাবে জমা হয়েছে।";
-      e.target.reset();
-    } else {
-      msgEl.className = "form-msg msg-err";
-      msgEl.textContent = (data && data.error) || "আবেদন জমা দেওয়া যায়নি।";
-    }
-  } catch (err) {
-    msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "নেটওয়ার্ক ত্রুটি হয়েছে। আবার চেষ্টা করুন।";
-  }
-});
-
-document.getElementById("resultForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const outEl = document.getElementById("resultOutput");
-
-  if (!isConfiguredUrl()) {
-    outEl.innerHTML = `<p class="msg-err">আগে app.js ফাইলে APPS_SCRIPT_URL সেট করুন।</p>`;
-    return;
-  }
-
-  const fd = new FormData(e.target);
-  const className = fd.get("className") || "";
-  const section = (fd.get("section") || "").trim();
-  const group = (fd.get("group") || "").trim();
-  const exam = fd.get("exam") || "Annual Examination";
-  const roll = (fd.get("roll") || "").trim();
-  const studentId = (fd.get("studentId") || "").trim();
-
-  outEl.innerHTML = `<p class="muted">ফলাফল খোঁজা হচ্ছে...</p>`;
-  try {
-    const q = new URLSearchParams({
-      api: "1",
-      action: "result",
-      className,
-      section,
-      group,
-      exam,
-      roll,
-      studentId
-    });
-    const res = await fetch(`${APPS_SCRIPT_URL}?${q.toString()}`);
-    const data = await res.json();
-
-    if (!data || !data.ok || !data.result) {
-      outEl.innerHTML = `<p class="msg-err">${escapeHtml((data && data.error) || "ফলাফল পাওয়া যায়নি।")}</p>`;
-      return;
-    }
-
-    const r = data.result;
-    outEl.innerHTML = `
-      <div class="result-card">
-        <h3>${escapeHtml(r.name)} (${escapeHtml(r.exam)} ${escapeHtml(r.year)})</h3>
-        <p class="muted">শ্রেণি: ${escapeHtml(r.className)}${r.section ? ` | শাখা: ${escapeHtml(r.section)}` : ""}${r.group ? ` | বিভাগ: ${escapeHtml(r.group)}` : ""} | রোল: ${escapeHtml(r.roll)} | আইডি: ${escapeHtml(r.studentId)}</p>
-        <div class="result-grid">
-          <div class="result-stat"><span>স্ট্যাটাস</span><strong>${escapeHtml(r.resultStatus)}</strong></div>
-          <div class="result-stat"><span>GPA</span><strong>${escapeHtml(r.gpa)}</strong></div>
-          <div class="result-stat"><span>গ্রেড</span><strong>${escapeHtml(r.grade)}</strong></div>
-          <div class="result-stat"><span>মোট নম্বর</span><strong>${escapeHtml(r.total === 0 || r.total ? r.total : 0)}</strong></div>
-          <div class="result-stat"><span>মেরিট</span><strong>${escapeHtml(r.merit || "-")}</strong></div>
-        </div>
-        ${Array.isArray(r.marksheetSubjects) && r.marksheetSubjects.length ? `
-          <div class="table-wrap" style="margin-top:14px;">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>বিষয়</th>
-                  <th>CQ</th>
-                  <th>MCQ</th>
-                  <th>Practical</th>
-                  <th>Total</th>
-                  <th>Grade</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${r.marksheetSubjects.map(sub => `
-                  <tr>
-                    <td>${escapeHtml(sub.name || "")}</td>
-                    <td>${escapeHtml(sub.cq ?? 0)}</td>
-                    <td>${escapeHtml(sub.mcq ?? 0)}</td>
-                    <td>${escapeHtml(sub.practical ?? 0)}</td>
-                    <td><strong>${escapeHtml(sub.total ?? 0)}</strong></td>
-                    <td>${escapeHtml(sub.grade || "-")}</td>
-                  </tr>
-                `).join("")}
-              </tbody>
-            </table>
-          </div>
-        ` : ""}
-      </div>
-    `;
-  } catch (err) {
-    outEl.innerHTML = `<p class="msg-err">ফলাফল আনতে সমস্যা হয়েছে।</p>`;
-  }
-});
-
-document.getElementById("contactForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("contactMsg");
-  msgEl.className = "form-msg";
-
-  if (!isConfiguredUrl()) {
-    msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "আগে app.js ফাইলে APPS_SCRIPT_URL সেট করুন।";
-    return;
-  }
-
-  const payload = Object.fromEntries(new FormData(e.target).entries());
-  payload.type = "contact";
-
-  msgEl.textContent = "বার্তা পাঠানো হচ্ছে...";
-  try {
-    const res = await fetch(APPS_SCRIPT_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (data && data.ok) {
-      msgEl.className = "form-msg msg-ok";
-      msgEl.textContent = data.message || "বার্তা পাঠানো হয়েছে।";
-      e.target.reset();
-    } else {
-      msgEl.className = "form-msg msg-err";
-      msgEl.textContent = (data && data.error) || "বার্তা পাঠানো যায়নি।";
-    }
-  } catch (err) {
-    msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "নেটওয়ার্ক ত্রুটি হয়েছে।";
-  }
-});
-
-loadPortalData();
-
-
-let ADMIN_PASS = sessionStorage.getItem("JHS_ADMIN_PASS") || "";
 
 async function callAdminApi(op, extra = {}) {
-  const body = JSON.stringify({
-    type: "admin",
-    op,
-    password: ADMIN_PASS,
-    ...extra
-  });
-  const res = await fetch(APPS_SCRIPT_URL, {
+  const res = await fetch(API_URL, {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body
+    body: JSON.stringify({ op, password: ADMIN_PASSWORD, ...extra })
   });
   return await res.json();
 }
 
-function showAdminLoggedInUI() {
-  const loginBox = document.getElementById("adminLoginBox");
-  const panelBox = document.getElementById("adminPanelBox");
-  if (loginBox) loginBox.style.display = "none";
-  if (panelBox) panelBox.style.display = "block";
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = err => reject(err);
+    reader.readAsDataURL(file);
+  });
 }
 
-function showAdminLoggedOutUI() {
-  ADMIN_PASS = "";
-  sessionStorage.removeItem("JHS_ADMIN_PASS");
-  const loginBox = document.getElementById("adminLoginBox");
-  const panelBox = document.getElementById("adminPanelBox");
-  if (loginBox) loginBox.style.display = "block";
-  if (panelBox) panelBox.style.display = "none";
+async function uploadPhotoIfSelected(fileInputId, urlInputId) {
+  const fileEl = document.getElementById(fileInputId);
+  const urlEl = document.getElementById(urlInputId);
+  const file = fileEl && fileEl.files && fileEl.files[0];
+  if (file) {
+    const dataUrl = await readFileAsBase64(file);
+    const up = await callAdminApi("upload_photo_drive", {
+      base64Data: dataUrl,
+      mimeType: file.type || "image/jpeg",
+      fileName: file.name || ("photo_" + Date.now() + ".jpg")
+    });
+    if (!up || !up.ok) throw new Error((up && up.error) || "Photo upload failed.");
+    if (urlEl) urlEl.value = up.url || up.photoUrl || "";
+    return up.url || up.photoUrl || "";
+  }
+  return urlEl ? urlEl.value.trim() : "";
 }
 
-if (ADMIN_PASS) {
-  showAdminLoggedInUI();
-}
+// Navbar toggle
+document.getElementById("navToggle")?.addEventListener("click", () => {
+  document.getElementById("navLinks")?.classList.toggle("open");
+});
 
-document.getElementById("adminLoginForm")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("adminLoginMsg");
-  const pw = document.getElementById("adminPasswordInput").value.trim();
-  if (!isConfiguredUrl()) {
-    msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "আগে app.js ফাইলে APPS_SCRIPT_URL সেট করুন।";
+// Load portal notices, teachers, gallery
+let allNotices = [];
+function renderNotices(category = "All") {
+  const wrap = document.getElementById("noticesList");
+  if (!wrap) return;
+  const filtered = category === "All"
+    ? allNotices
+    : allNotices.filter(n => String(n.Category || "").toLowerCase() === category.toLowerCase());
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="card">No notices available in this category.</div>`;
     return;
   }
-  msgEl.className = "form-msg";
-  msgEl.textContent = "লগইন যাচাই করা হচ্ছে...";
-  ADMIN_PASS = pw;
+  wrap.innerHTML = filtered.map(n => `
+    <div class="card">
+      <span class="badge">${escapeHtml(n.Category || "General")}</span>
+      <h3>${escapeHtml(n.Title || "")}</h3>
+      <p class="muted">${escapeHtml(n.Date || "")}</p>
+      <p>${escapeHtml(n.Details || "")}</p>
+    </div>
+  `).join("");
+}
+
+document.querySelectorAll("#noticeFilters .chip").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#noticeFilters .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderNotices(btn.getAttribute("data-category"));
+  });
+});
+
+async function loadPortalData() {
   try {
-    const data = await callAdminApi("login");
-    if (data && data.ok) {
-      sessionStorage.setItem("JHS_ADMIN_PASS", pw);
-      msgEl.className = "form-msg msg-ok";
-      msgEl.textContent = data.message || "লগইন সফল হয়েছে।";
-      showAdminLoggedInUI();
-    } else {
-      showAdminLoggedOutUI();
-      msgEl.className = "form-msg msg-err";
-      msgEl.textContent = (data && data.error) || "লগইন ব্যর্থ হয়েছে।";
+    const data = await callPublicApi({ action: "portal" });
+    if (!data || !data.ok) return;
+    allNotices = Array.isArray(data.notices) ? data.notices : [];
+    renderNotices("All");
+
+    const tWrap = document.getElementById("teachersList");
+    const teachers = Array.isArray(data.teachers) ? data.teachers : [];
+    if (tWrap) {
+      tWrap.innerHTML = teachers.length ? teachers.map(t => `
+        <div class="card">
+          ${t.PhotoUrl ? `<img src="${escapeHtml(t.PhotoUrl)}" alt="${escapeHtml(t.Name)}" class="person-photo" onerror="this.style.display='none'" />` : ""}
+          <h3>${escapeHtml(t.Name || "")}</h3>
+          <p><strong>${escapeHtml(t.Designation || "")}</strong></p>
+          ${t.Subject ? `<p class="muted">${escapeHtml(t.Subject)}</p>` : ""}
+          ${t.Phone ? `<p class="muted">${escapeHtml(t.Phone)}</p>` : ""}
+        </div>
+      `).join("") : `<div class="card">No teacher records found.</div>`;
+    }
+
+    const gWrap = document.getElementById("galleryList");
+    const gallery = Array.isArray(data.gallery) ? data.gallery : [];
+    if (gWrap) {
+      gWrap.innerHTML = gallery.length ? gallery.map(g => `
+        <div class="card">
+          ${g.ImageUrl ? `<img src="${escapeHtml(g.ImageUrl)}" alt="${escapeHtml(g.Title)}" class="gallery-img" onerror="this.style.display='none'" />` : ""}
+          <h4>${escapeHtml(g.Title || "")}</h4>
+          ${g.Caption ? `<p class="muted">${escapeHtml(g.Caption)}</p>` : ""}
+        </div>
+      `).join("") : `<div class="card">No gallery items found.</div>`;
     }
   } catch (err) {
-    showAdminLoggedOutUI();
-    msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "সার্ভারের সাথে সংযোগ করা যায়নি।";
+    console.error(err);
   }
+}
+loadPortalData();
+
+// Result Search + Marksheet Display
+document.getElementById("resultSearchForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const out = document.getElementById("resultOutput");
+  out.innerHTML = `<div class="card">Searching result...</div>`;
+  const fd = new FormData(e.target);
+  const params = {
+    action: "result",
+    exam: fd.get("exam"),
+    year: fd.get("year"),
+    className: fd.get("className"),
+    section: fd.get("section") || "",
+    groupName: fd.get("groupName") || "",
+    roll: fd.get("roll")
+  };
+  const res = await callPublicApi(params);
+  if (!res || !res.ok || !res.result) {
+    out.innerHTML = `<div class="card msg-err">${escapeHtml((res && res.error) || "Result not found.")}</div>`;
+    return;
+  }
+  const r = res.result;
+  const subs = Array.isArray(r.marksheetSubjects) ? r.marksheetSubjects : [];
+  out.innerHTML = `
+    <div class="card result-card">
+      <h3>${escapeHtml(r.name || "")} (Roll: ${escapeHtml(r.roll || "")})</h3>
+      <p class="muted">Student ID: ${escapeHtml(r.studentId || "")} | Class: ${escapeHtml(r.className || "")} | Section: ${escapeHtml(r.section || "")} | Division: ${escapeHtml(r.group || "")} | ${escapeHtml(r.exam)} (${escapeHtml(r.year)})</p>
+      <div class="result-grid">
+        <div class="result-stat"><span>Result</span><strong>${escapeHtml(r.resultStatus || "")}</strong></div>
+        <div class="result-stat"><span>GPA</span><strong>${escapeHtml(r.gpa || "0.00")}</strong></div>
+        <div class="result-stat"><span>Grade</span><strong>${escapeHtml(r.grade || "-")}</strong></div>
+        <div class="result-stat"><span>Total Marks</span><strong>${escapeHtml(r.total ?? 0)}</strong></div>
+        <div class="result-stat"><span>Merit</span><strong>${escapeHtml(r.merit || "-")}</strong></div>
+      </div>
+      ${subs.length ? `
+        <div class="table-wrap" style="margin-top:14px;">
+          <table class="data-table">
+            <thead>
+              <tr><th>Subject</th><th>CQ</th><th>MCQ</th><th>Practical</th><th>Total</th><th>Grade</th></tr>
+            </thead>
+            <tbody>
+              ${subs.map(s => `
+                <tr>
+                  <td>${escapeHtml(s.name || "")}</td>
+                  <td>${escapeHtml(s.cq ?? 0)}</td>
+                  <td>${escapeHtml(s.mcq ?? 0)}</td>
+                  <td>${escapeHtml(s.practical ?? 0)}</td>
+                  <td><strong>${escapeHtml(s.total ?? 0)}</strong></td>
+                  <td>${escapeHtml(s.grade || "-")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      ` : ""}
+    </div>
+  `;
+});
+
+// Contact Form
+document.getElementById("contactForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msgEl = document.getElementById("contactMsg");
+  msgEl.textContent = "Sending message...";
+  const fd = new FormData(e.target);
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      op: "send_message",
+      senderName: fd.get("senderName"),
+      senderContact: fd.get("senderContact"),
+      message: fd.get("message")
+    })
+  }).then(r => r.json());
+  msgEl.className = "form-msg " + (res.ok ? "msg-ok" : "msg-err");
+  msgEl.textContent = res.message || res.error || "Submitted.";
+  if (res.ok) e.target.reset();
+});
+
+// Admin Login & Tabs
+document.getElementById("adminLoginForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const pass = document.getElementById("adminPasswordInput").value;
+  const msg = document.getElementById("adminLoginMsg");
+  msg.textContent = "Logging in...";
+  ADMIN_PASSWORD = pass;
+  const res = await callAdminApi("login");
+  if (!res || !res.ok) {
+    ADMIN_PASSWORD = "";
+    msg.className = "form-msg msg-err";
+    msg.textContent = (res && res.error) || "Invalid admin password.";
+    return;
+  }
+  msg.textContent = "";
+  document.getElementById("adminLoginBox").classList.add("hidden");
+  document.getElementById("adminDashboard").classList.remove("hidden");
 });
 
 document.getElementById("adminLogoutBtn")?.addEventListener("click", () => {
-  showAdminLoggedOutUI();
+  ADMIN_PASSWORD = "";
+  document.getElementById("adminDashboard").classList.add("hidden");
+  document.getElementById("adminLoginBox").classList.remove("hidden");
+  document.getElementById("adminPasswordInput").value = "";
 });
 
-document.querySelectorAll(".admin-tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".admin-tab").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".admin-tab-panel").forEach((p) => p.classList.remove("active"));
-    btn.classList.add("active");
-    const targetId = btn.getAttribute("data-tab");
+document.querySelectorAll(".admin-tab").forEach(tabBtn => {
+  tabBtn.addEventListener("click", () => {
+    document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".admin-tab-panel").forEach(p => p.classList.remove("active"));
+    tabBtn.classList.add("active");
+    const targetId = tabBtn.getAttribute("data-tab");
     document.getElementById(targetId)?.classList.add("active");
   });
 });
 
-document.getElementById("adminNoticeForm")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("adminNoticeMsg");
-  const fd = new FormData(e.target);
-  msgEl.textContent = "সেভ হচ্ছে...";
-  const data = await callAdminApi("add_notice", {
-    category: fd.get("category"),
-    date: fd.get("date"),
-    title: fd.get("title"),
-    details: fd.get("details"),
-    published: "YES"
-  });
-  msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
-  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
-  if (data.ok) {
-    e.target.reset();
-    loadPortalData();
+// Add / Edit Student & Photo Upload
+document.getElementById("loadStudentBtn")?.addEventListener("click", async () => {
+  const sid = document.getElementById("lookupStudentId").value.trim();
+  const roll = document.getElementById("lookupStudentRoll").value.trim();
+  const className = document.getElementById("stClass").value;
+  const msgEl = document.getElementById("adminStudentMsg");
+  msgEl.textContent = "Loading student...";
+  const res = await callAdminApi("get_student", { studentId: sid, roll: roll, className: className });
+  if (!res || !res.ok || !res.student) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (res && res.error) || "Student not found.";
+    return;
+  }
+  const s = res.student;
+  document.getElementById("stStudentId").value = s.StudentID || "";
+  document.getElementById("stRoll").value = s.Roll || "";
+  document.getElementById("stName").value = s.Name || "";
+  document.getElementById("stFatherName").value = s.FatherName || "";
+  document.getElementById("stMotherName").value = s.MotherName || "";
+  if (s.Class) document.getElementById("stClass").value = s.Class;
+  if (s.Section) document.getElementById("stSection").value = s.Section;
+  if (s.Group) document.getElementById("stGroup").value = s.Group;
+  document.getElementById("stRegNo").value = s.RegistrationNo || "";
+  document.getElementById("stBloodGroup").value = s.BloodGroup || "";
+  document.getElementById("stPhone").value = s.GuardianPhone || "";
+  if (s.Status) document.getElementById("stStatus").value = s.Status;
+  document.getElementById("stPhotoUrl").value = s.PhotoURL || "";
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `Loaded student: ${s.Name} (${s.StudentID}). Edit fields and click Save Student.`;
+});
+
+document.getElementById("clearStudentFormBtn")?.addEventListener("click", () => {
+  document.getElementById("adminStudentForm")?.reset();
+  document.getElementById("adminStudentMsg").textContent = "Form cleared for a new student.";
+});
+
+document.getElementById("stUploadPhotoBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminStudentMsg");
+  try {
+    msgEl.textContent = "Uploading photo...";
+    const url = await uploadPhotoIfSelected("stPhotoFile", "stPhotoUrl");
+    msgEl.className = "form-msg msg-ok";
+    msgEl.textContent = url ? "Photo uploaded to Drive and URL populated." : "Please select a photo file first.";
+  } catch (err) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = err.message || "Photo upload failed.";
   }
 });
 
 document.getElementById("adminStudentForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const msgEl = document.getElementById("adminStudentMsg");
-  const fd = new FormData(e.target);
-  msgEl.textContent = "শিক্ষার্থী যুক্ত হচ্ছে...";
-  const data = await callAdminApi("add_student", {
-    name: fd.get("name"),
-    className: fd.get("className"),
-    section: fd.get("section"),
-    group: fd.get("group"),
-    roll: fd.get("roll"),
-    studentId: fd.get("studentId"),
-    fatherName: fd.get("fatherName"),
-    motherName: fd.get("motherName"),
-    guardianPhone: fd.get("guardianPhone"),
-    registrationNo: fd.get("registrationNo"),
-    status: "Active"
-  });
-  msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
-  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
-  if (data.ok) e.target.reset();
+  try {
+    msgEl.textContent = "Saving student...";
+    const photoUrl = await uploadPhotoIfSelected("stPhotoFile", "stPhotoUrl");
+    const res = await callAdminApi("save_student", {
+      studentId: document.getElementById("stStudentId").value.trim(),
+      roll: document.getElementById("stRoll").value.trim(),
+      name: document.getElementById("stName").value.trim(),
+      fatherName: document.getElementById("stFatherName").value.trim(),
+      motherName: document.getElementById("stMotherName").value.trim(),
+      className: document.getElementById("stClass").value,
+      section: document.getElementById("stSection").value,
+      groupName: document.getElementById("stGroup").value,
+      registrationNo: document.getElementById("stRegNo").value.trim(),
+      bloodGroup: document.getElementById("stBloodGroup").value.trim(),
+      guardianPhone: document.getElementById("stPhone").value.trim(),
+      status: document.getElementById("stStatus").value,
+      photoUrl: photoUrl
+    });
+    msgEl.className = "form-msg " + (res.ok ? "msg-ok" : "msg-err");
+    msgEl.textContent = res.message || res.error || "Saved.";
+  } catch (err) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = err.message || "Error saving student.";
+  }
 });
 
+// Marks Entry
 document.getElementById("loadMarksBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminMarksMsg");
   const wrap = document.getElementById("marksTableWrap");
-  const subSel = document.getElementById("marksSubjectSelect");
-  const exam = document.getElementById("marksExamSelect").value;
-  const year = document.getElementById("marksYearInput").value;
-  const className = document.getElementById("marksClassSelect").value;
-  const section = document.getElementById("marksSectionInput").value.trim();
-  const groupName = document.getElementById("marksGroupInput").value.trim();
-  const subjectCode = subSel.value;
-
-  msgEl.className = "form-msg";
-  msgEl.textContent = "শিক্ষার্থী ও বিষয় লোড হচ্ছে...";
-  const data = await callAdminApi("load_marks_sheet", {
-    exam, year, className, section, groupName, subjectCode
+  msgEl.textContent = "Loading students for marks entry...";
+  const res = await callAdminApi("get_marks_students", {
+    exam: document.getElementById("marksExamSelect").value,
+    year: document.getElementById("marksYearInput").value.trim(),
+    className: document.getElementById("marksClassSelect").value,
+    section: document.getElementById("marksSectionInput").value,
+    groupName: document.getElementById("marksGroupSelect").value,
+    subjectCode: document.getElementById("marksSubjectCodeInput").value.trim()
   });
-
-  if (!data || !data.ok) {
+  if (!res || !res.ok) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "লোড করা যায়নি।";
+    msgEl.textContent = (res && res.error) || "Failed to load students.";
     return;
   }
-
-  const prevSelectedSub = subjectCode;
-  subSel.innerHTML = `<option value="">বিষয় নির্বাচন করুন</option>` + (data.subjects || []).map((s) =>
-    `<option value="${escapeHtml(s.code)}" ${s.code === prevSelectedSub ? "selected" : ""}>${escapeHtml(s.code)} - ${escapeHtml(s.name)}</option>`
-  ).join("");
-
-  const students = data.students || [];
-  if (!students.length) {
-    wrap.innerHTML = `<p class="muted">এই শ্রেণি/শাখা/বিভাগে কোনো সক্রিয় শিক্ষার্থী পাওয়া যায়নি।</p>`;
-    msgEl.textContent = "";
-    return;
-  }
-
+  const rows = res.students || [];
   wrap.innerHTML = `
     <table class="data-table" id="marksEntryTable">
       <thead>
-        <tr>
-          <th>ID</th>
-          <th>Roll</th>
-          <th>Name</th>
-          <th>Section</th>
-          <th>CQ</th>
-          <th>MCQ</th>
-          <th>Practical</th>
-          <th>Total</th>
-        </tr>
+        <tr><th>Roll</th><th>Student ID</th><th>Name</th><th>CQ</th><th>MCQ</th><th>Practical</th></tr>
       </thead>
       <tbody>
-        ${students.map((st) => `
-          <tr data-sid="${escapeHtml(st.studentId)}">
-            <td>${escapeHtml(st.studentId)}</td>
-            <td>${escapeHtml(st.roll)}</td>
-            <td>${escapeHtml(st.name)}</td>
-            <td>${escapeHtml(st.section)}</td>
-            <td><input type="number" step="any" class="m-cq" value="${escapeHtml(st.cq)}" /></td>
-            <td><input type="number" step="any" class="m-mcq" value="${escapeHtml(st.mcq)}" /></td>
-            <td><input type="number" step="any" class="m-prac" value="${escapeHtml(st.practical)}" /></td>
-            <td><input type="number" step="any" class="m-tot" value="${escapeHtml(st.total)}" /></td>
+        ${rows.map(r => `
+          <tr data-sid="${escapeHtml(r.studentId || r.StudentID || "")}">
+            <td>${escapeHtml(r.roll || r.Roll || "")}</td>
+            <td>${escapeHtml(r.studentId || r.StudentID || "")}</td>
+            <td>${escapeHtml(r.name || r.Name || "")}</td>
+            <td><input type="number" class="m-cq" value="${escapeHtml(r.cq ?? "")}" style="width:70px;" /></td>
+            <td><input type="number" class="m-mcq" value="${escapeHtml(r.mcq ?? "")}" style="width:70px;" /></td>
+            <td><input type="number" class="m-prac" value="${escapeHtml(r.practical ?? "")}" style="width:70px;" /></td>
           </tr>
         `).join("")}
       </tbody>
     </table>
   `;
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${students.length} জন শিক্ষার্থী লোড হয়েছে। বিষয় সিলেক্ট করে নম্বর লিখে "সকল নম্বর সেভ করুন" চাপুন।`;
+  msgEl.textContent = `${rows.length} students loaded.`;
 });
 
 document.getElementById("saveMarksBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminMarksMsg");
-  const subjectCode = document.getElementById("marksSubjectSelect").value;
-  if (!subjectCode) {
-    msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "আগে একটি বিষয় (Subject) নির্বাচন করুন।";
-    return;
-  }
-  const rows = [];
-  document.querySelectorAll("#marksEntryTable tbody tr").forEach((tr) => {
-    rows.push({
+  const items = [];
+  document.querySelectorAll("#marksEntryTable tbody tr").forEach(tr => {
+    items.push({
       studentId: tr.getAttribute("data-sid"),
       cq: tr.querySelector(".m-cq")?.value ?? "",
       mcq: tr.querySelector(".m-mcq")?.value ?? "",
-      practical: tr.querySelector(".m-prac")?.value ?? "",
-      total: tr.querySelector(".m-tot")?.value ?? ""
+      practical: tr.querySelector(".m-prac")?.value ?? ""
     });
   });
-
-  msgEl.className = "form-msg";
-  msgEl.textContent = "নম্বর সেভ হচ্ছে...";
-  const data = await callAdminApi("save_marks", {
+  const res = await callAdminApi("save_marks", {
     exam: document.getElementById("marksExamSelect").value,
-    year: document.getElementById("marksYearInput").value,
+    year: document.getElementById("marksYearInput").value.trim(),
     className: document.getElementById("marksClassSelect").value,
-    section: document.getElementById("marksSectionInput").value.trim() || "A",
-    groupName: document.getElementById("marksGroupInput").value.trim(),
-    subjectCode,
-    rows
+    section: document.getElementById("marksSectionInput").value,
+    groupName: document.getElementById("marksGroupSelect").value,
+    subjectCode: document.getElementById("marksSubjectCodeInput").value.trim(),
+    marks: items
   });
-  msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
-  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
+  msgEl.className = "form-msg " + (res.ok ? "msg-ok" : "msg-err");
+  msgEl.textContent = res.message || res.error || "Marks saved.";
 });
 
-document.getElementById("adminTeacherForm")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("adminTeacherMsg");
-  const fd = new FormData(e.target);
-  const data = await callAdminApi("add_teacher", {
-    name: fd.get("name"),
-    designation: fd.get("designation"),
-    subject: fd.get("subject"),
-    phone: fd.get("phone"),
-    photoUrl: fd.get("photoUrl"),
-    published: "YES"
-  });
-  msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
-  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
-  if (data.ok) {
-    e.target.reset();
-    loadPortalData();
-  }
-});
-
-document.getElementById("adminGalleryForm")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("adminGalleryMsg");
-  const fd = new FormData(e.target);
-  const data = await callAdminApi("add_gallery", {
-    title: fd.get("title"),
-    category: fd.get("category"),
-    imageUrl: fd.get("imageUrl"),
-    caption: fd.get("caption"),
-    published: "YES"
-  });
-  msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
-  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
-  if (data.ok) {
-    e.target.reset();
-    loadPortalData();
-  }
-});
-
-document.getElementById("adminConfigForm")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const msgEl = document.getElementById("adminConfigMsg");
-  const fd = new FormData(e.target);
-  const config = {};
-  ["school_name", "address", "phone", "email", "publish_result", "default_exam"].forEach((k) => {
-    const v = fd.get(k);
-    if (v !== null && String(v).trim() !== "") config[k] = String(v).trim();
-  });
-  const data = await callAdminApi("save_config", { config });
-  msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
-  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
-  if (data.ok) loadPortalData();
-});
-
-document.getElementById("loadAdmissionsBtn")?.addEventListener("click", async () => {
-  const wrap = document.getElementById("adminInboxWrap");
-  wrap.innerHTML = `<p class="muted">লোড হচ্ছে...</p>`;
-  const data = await callAdminApi("list_admissions");
-  const rows = (data && data.rows) || [];
-  if (!rows.length) {
-    wrap.innerHTML = `<p class="muted">কোনো ভর্তি আবেদন পাওয়া যায়নি।</p>`;
-    return;
-  }
-  wrap.innerHTML = `
-    <table class="data-table">
-      <thead><tr><th>নাম</th><th>শ্রেণি</th><th>বিভাগ</th><th>মোবাইল</th><th>ঠিকানা</th></tr></thead>
-      <tbody>
-        ${rows.map((r) => `<tr><td>${escapeHtml(r.StudentName || "")}</td><td>${escapeHtml(r.ClassApplying || "")}</td><td>${escapeHtml(r.Group || "")}</td><td>${escapeHtml(r.Mobile || "")}</td><td>${escapeHtml(r.Address || "")}</td></tr>`).join("")}
-      </tbody>
-    </table>
-  `;
-});
-
-document.getElementById("loadMessagesBtn")?.addEventListener("click", async () => {
-  const wrap = document.getElementById("adminInboxWrap");
-  wrap.innerHTML = `<p class="muted">লোড হচ্ছে...</p>`;
-  const data = await callAdminApi("list_messages");
-  const rows = (data && data.rows) || [];
-  if (!rows.length) {
-    wrap.innerHTML = `<p class="muted">কোনো যোগাযোগ বার্তা পাওয়া যায়নি।</p>`;
-    return;
-  }
-  wrap.innerHTML = `
-    <table class="data-table">
-      <thead><tr><th>নাম</th><th>মোবাইল</th><th>বিষয়</th><th>বার্তা</th></tr></thead>
-      <tbody>
-        ${rows.map((r) => `<tr><td>${escapeHtml(r.SenderName || "")}</td><td>${escapeHtml(r.Phone || "")}</td><td>${escapeHtml(r.Subject || "")}</td><td>${escapeHtml(r.Message || "")}</td></tr>`).join("")}
-      </tbody>
-    </table>
-  `;
-});
-
-
-function renderMarksheetHtml(schoolName, schoolAddr, exam, year, st) {
+// Tabulation & Marksheet
+function renderMarksheetHtml(schoolName, schoolAddr, exam, year, st, logoUrl, fallbackClass, fallbackSection) {
   const subs = Array.isArray(st.marksheetSubjects) ? st.marksheetSubjects : [];
+  const clsVal = st.className || fallbackClass || "";
+  const secVal = st.section || fallbackSection || "";
   return `
-    <div class="marksheet-box">
+    <div class="marksheet-box a4-sheet">
       <div class="marksheet-head">
-        <h4 style="margin:0;">${escapeHtml(schoolName || "Juniadaha Secondary School")}</h4>
-        <div class="muted">${escapeHtml(schoolAddr || "Juniadaha, Bheramara, Kushtia")} • ESTD: 1872 | EIIN NO: 117465</div>
-        <div style="margin-top:4px;font-weight:700;">ACADEMIC TRANSCRIPT/MARKSHEET</div>
-        <div class="muted">${escapeHtml(exam)} - ${escapeHtml(year)}</div>
+        <div class="ms-head-flex">
+          ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="Logo" class="ms-school-logo" onerror="this.style.display='none'" />` : ""}
+          <div class="ms-head-center">
+            <h2 class="ms-school-title">${escapeHtml(schoolName || "Juniadaha Secondary School")}</h2>
+            <div class="muted">${escapeHtml(schoolAddr || "Juniadaha, Bheramara, Kushtia")} • ESTD: 1872 | EIIN NO: 117465</div>
+            <div style="margin-top:4px;font-weight:700;">ACADEMIC TRANSCRIPT/MARKSHEET</div>
+            <div class="muted">${escapeHtml(exam)} - ${escapeHtml(year)}</div>
+          </div>
+          ${st.photoUrl ? `<img src="${escapeHtml(st.photoUrl)}" alt="Photo" class="ms-student-photo" onerror="this.style.display='none'" />` : `<div class="ms-student-photo-placeholder">PHOTO</div>`}
+        </div>
       </div>
       <div class="ms-meta-grid">
         <div><strong>Student Name:</strong> ${escapeHtml(st.name || "")}</div>
-        <div><strong>Class:</strong> ${escapeHtml(st.className || "")}</div>
+        <div><strong>Class:</strong> ${escapeHtml(clsVal)}</div>
         <div><strong>Father Name:</strong> ${escapeHtml(st.fatherName || "")}</div>
-        <div><strong>Section:</strong> ${escapeHtml(st.section || "")}</div>
+        <div><strong>Section:</strong> ${escapeHtml(secVal)}</div>
         <div><strong>Mother Name:</strong> ${escapeHtml(st.motherName || "")}</div>
         <div><strong>Group:</strong> ${escapeHtml(st.group || "")}</div>
         <div><strong>Student ID:</strong> ${escapeHtml(st.studentId || "")}</div>
@@ -673,14 +418,7 @@ function renderMarksheetHtml(schoolName, schoolAddr, exam, year, st) {
       <table class="data-table">
         <thead>
           <tr>
-            <th>Subject</th>
-            <th>Full Marks</th>
-            <th>CQ</th>
-            <th>MCQ</th>
-            <th>Practical</th>
-            <th>Total</th>
-            <th>Grade</th>
-            <th>Result</th>
+            <th>Subject</th><th>Full Marks</th><th>CQ</th><th>MCQ</th><th>Practical</th><th>Total</th><th>Grade</th><th>Result</th>
           </tr>
         </thead>
         <tbody>
@@ -729,14 +467,9 @@ function renderTabulationHtml(data) {
         <table class="data-table tab-sheet-table">
           <thead>
             <tr>
-              <th>Merit</th>
-              <th>Roll</th>
-              <th>Student Name</th>
+              <th>Merit</th><th>Roll</th><th>Student Name</th>
               ${subjects.map(sub => `<th>${escapeHtml(sub.name)} (${escapeHtml(sub.full || "")})</th>`).join("")}
-              <th>Total</th>
-              <th>GPA</th>
-              <th>Grade</th>
-              <th>Result</th>
+              <th>Total</th><th>GPA</th><th>Grade</th><th>Result</th>
             </tr>
           </thead>
           <tbody>
@@ -751,9 +484,7 @@ function renderTabulationHtml(data) {
                   ${subjects.map(sub => {
                     const item = byCode[sub.code];
                     if (!item || item.selected === false) return `<td></td>`;
-                    const markText = item.total ?? 0;
-                    const grdText = item.grade ? ` (${item.grade})` : "";
-                    return `<td>${escapeHtml(markText)}${escapeHtml(grdText)}</td>`;
+                    return `<td>${escapeHtml(item.total ?? 0)}${item.grade ? ` (${escapeHtml(item.grade)})` : ""}</td>`;
                   }).join("")}
                   <td><strong>${escapeHtml(st.total ?? 0)}</strong></td>
                   <td>${escapeHtml(st.gpa || "0.00")}</td>
@@ -772,39 +503,37 @@ function renderTabulationHtml(data) {
 document.getElementById("previewTabulationBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminSheetsMsg");
   const area = document.getElementById("printableMarksheetsArea");
-  msgEl.className = "form-msg";
-  msgEl.textContent = "Tabulation Sheet লোড হচ্ছে...";
+  msgEl.textContent = "Loading tabulation sheet...";
   const data = await callAdminApi("get_tabulation_bundle", {
     exam: document.getElementById("sheetExamSelect").value,
     year: document.getElementById("sheetYearInput").value,
     className: document.getElementById("sheetClassSelect").value,
-    section: document.getElementById("sheetSectionInput").value.trim(),
-    groupName: document.getElementById("sheetGroupSelect").value.trim()
+    section: document.getElementById("sheetSectionInput").value,
+    groupName: document.getElementById("sheetGroupSelect").value
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "Tabulation Sheet লোড করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "Failed to load tabulation.";
     return;
   }
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${(data.students || []).length} জন শিক্ষার্থীর Tabulation Sheet প্রস্তুত।`;
+  msgEl.textContent = `Tabulation ready (${(data.students || []).length} students). Press Ctrl+P to print.`;
   area.innerHTML = renderTabulationHtml(data);
 });
 
 document.getElementById("downloadTabulationCsvBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminSheetsMsg");
-  msgEl.className = "form-msg";
-  msgEl.textContent = "Tabulation Sheet তৈরি হচ্ছে...";
+  msgEl.textContent = "Generating CSV...";
   const data = await callAdminApi("get_tabulation_bundle", {
     exam: document.getElementById("sheetExamSelect").value,
     year: document.getElementById("sheetYearInput").value,
     className: document.getElementById("sheetClassSelect").value,
-    section: document.getElementById("sheetSectionInput").value.trim(),
-    groupName: document.getElementById("sheetGroupSelect").value.trim()
+    section: document.getElementById("sheetSectionInput").value,
+    groupName: document.getElementById("sheetGroupSelect").value
   });
   if (!data || !data.ok || !data.csv) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "CSV তৈরি করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "CSV generation failed.";
     return;
   }
   const blob = new Blob(["\uFEFF" + data.csv], { type: "text/csv;charset=utf-8;" });
@@ -815,84 +544,85 @@ document.getElementById("downloadTabulationCsvBtn")?.addEventListener("click", a
   a.click();
   URL.revokeObjectURL(url);
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = "Tabulation Sheet CSV ডাউনলোড হয়েছে।";
+  msgEl.textContent = "Tabulation CSV downloaded.";
 });
 
 document.getElementById("previewSingleMarksheetBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminSheetsMsg");
   const area = document.getElementById("printableMarksheetsArea");
-  const queryVal = document.getElementById("sheetSingleRollInput").value.trim();
-  if (!queryVal) {
+  const qVal = document.getElementById("sheetSingleRollInput").value.trim();
+  if (!qVal) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "একক মার্কশিটের জন্য রোল নম্বর বা Student ID লিখুন।";
+    msgEl.textContent = "Enter Roll or Student ID for single marksheet.";
     return;
   }
-  msgEl.textContent = "মার্কশিট লোড হচ্ছে...";
+  msgEl.textContent = "Loading marksheet...";
   const data = await callAdminApi("get_tabulation_bundle", {
     exam: document.getElementById("sheetExamSelect").value,
     year: document.getElementById("sheetYearInput").value,
     className: document.getElementById("sheetClassSelect").value,
-    section: document.getElementById("sheetSectionInput").value.trim(),
-    groupName: document.getElementById("sheetGroupSelect").value.trim(),
-    roll: queryVal,
-    studentId: queryVal
+    section: document.getElementById("sheetSectionInput").value,
+    groupName: document.getElementById("sheetGroupSelect").value,
+    roll: qVal,
+    studentId: qVal
   });
   if (!data || !data.ok || !data.singleStudent) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "এই রোল/ID-এর মার্কশিট পাওয়া যায়নি।";
+    msgEl.textContent = (data && data.error) || "Marksheet not found.";
     return;
   }
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = "একক মার্কশিট প্রস্তুত। প্রিন্ট করতে Ctrl+P চাপুন।";
-  area.innerHTML = renderMarksheetHtml(data.school?.name, data.school?.address, data.exam, data.year, data.singleStudent);
+  msgEl.textContent = "Single marksheet ready. Press Ctrl+P to print.";
+  area.innerHTML = renderMarksheetHtml(data.school?.name, data.school?.address, data.exam, data.year, data.singleStudent, data.school?.logoUrl, data.className, data.section);
 });
 
 document.getElementById("previewAllMarksheetsBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminSheetsMsg");
   const area = document.getElementById("printableMarksheetsArea");
-  msgEl.textContent = "সকল মার্কশিট লোড হচ্ছে...";
+  msgEl.textContent = "Loading all marksheets...";
   const data = await callAdminApi("get_tabulation_bundle", {
     exam: document.getElementById("sheetExamSelect").value,
     year: document.getElementById("sheetYearInput").value,
     className: document.getElementById("sheetClassSelect").value,
-    section: document.getElementById("sheetSectionInput").value.trim(),
-    groupName: document.getElementById("sheetGroupSelect").value.trim()
+    section: document.getElementById("sheetSectionInput").value,
+    groupName: document.getElementById("sheetGroupSelect").value
   });
   if (!data || !data.ok || !(data.students || []).length) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "কোনো মার্কশিট পাওয়া যায়নি।";
+    msgEl.textContent = (data && data.error) || "No marksheets found.";
     return;
   }
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${data.students.length} জনের মার্কশিট প্রস্তুত। প্রিন্ট বা PDF সেভ করতে Ctrl+P চাপুন।`;
-  area.innerHTML = data.students.map(st => renderMarksheetHtml(data.school?.name, data.school?.address, data.exam, data.year, st)).join("");
+  msgEl.textContent = `${data.students.length} marksheets ready. Press Ctrl+P to print or save PDF.`;
+  area.innerHTML = data.students.map(st => renderMarksheetHtml(data.school?.name, data.school?.address, data.exam, data.year, st, data.school?.logoUrl, data.className, data.section)).join("");
 });
 
+// Admit Card, Exam Attendance & Seat Card
 document.getElementById("genAdmitCardBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminAaMsg");
   const area = document.getElementById("printableAaArea");
-  msgEl.textContent = "Admit Card তৈরি হচ্ছে...";
+  msgEl.textContent = "Generating admit cards...";
   const data = await callAdminApi("get_admit_cards", {
     exam: document.getElementById("aaExamSelect").value,
     year: document.getElementById("aaYearInput").value,
     className: document.getElementById("aaClassSelect").value,
-    section: document.getElementById("aaSectionInput").value.trim() || "A",
-    groupName: document.getElementById("aaGroupSelect").value.trim(),
+    section: document.getElementById("aaSectionInput").value || "A",
+    groupName: document.getElementById("aaGroupSelect").value,
     rollFrom: document.getElementById("aaRollFrom").value.trim(),
     rollTo: document.getElementById("aaRollTo").value.trim()
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "Admit Card তৈরি করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "Failed to generate admit cards.";
     return;
   }
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${(data.students || []).length} জন শিক্ষার্থীর Admit Card প্রস্তুত।`;
+  msgEl.textContent = `${(data.students || []).length} admit cards ready.`;
   area.innerHTML = (data.students || []).map(st => `
-    <div class="admit-card">
+    <div class="admit-card a4-sheet">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
         <div>
-          <h4 style="margin:0;">${escapeHtml(data.school || "")} — ADMIT CARD</h4>
+          <h3 style="margin:0;">${escapeHtml(data.school || "Juniadaha Secondary School")} — ADMIT CARD</h3>
           <div class="muted">${escapeHtml(data.exam)} (${escapeHtml(data.year)}) | Class: ${escapeHtml(st.Class)} | Section: ${escapeHtml(st.Section)}</div>
           <p style="margin:6px 0 0;"><strong>Name:</strong> ${escapeHtml(st.Name)} | <strong>Roll:</strong> ${escapeHtml(st.Roll)} | <strong>ID:</strong> ${escapeHtml(st.StudentID)}</p>
         </div>
@@ -905,27 +635,27 @@ document.getElementById("genAdmitCardBtn")?.addEventListener("click", async () =
 document.getElementById("genExamAttBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminAaMsg");
   const area = document.getElementById("printableAaArea");
-  msgEl.textContent = "Exam Attendance Sheet তৈরি হচ্ছে...";
+  msgEl.textContent = "Generating exam attendance sheet...";
   const data = await callAdminApi("get_exam_attendance", {
     exam: document.getElementById("aaExamSelect").value,
     year: document.getElementById("aaYearInput").value,
     className: document.getElementById("aaClassSelect").value,
-    section: document.getElementById("aaSectionInput").value.trim() || "A",
-    groupName: document.getElementById("aaGroupSelect").value.trim(),
+    section: document.getElementById("aaSectionInput").value || "A",
+    groupName: document.getElementById("aaGroupSelect").value,
     rollFrom: document.getElementById("aaRollFrom").value.trim(),
     rollTo: document.getElementById("aaRollTo").value.trim()
   });
   if (!data || !data.ok || !data.data) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "Attendance Sheet তৈরি করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "Failed to generate attendance sheet.";
     return;
   }
   const d = data.data;
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = "Exam Attendance Sheet প্রস্তুত।";
+  msgEl.textContent = "Exam attendance sheet ready.";
   area.innerHTML = `
-    <div class="marksheet-box">
-      <h4 style="margin:0 0 6px;">${escapeHtml(d.school || "")} — EXAM ATTENDANCE SHEET</h4>
+    <div class="marksheet-box a4-sheet">
+      <h3 style="margin:0 0 6px;">${escapeHtml(d.school || "Juniadaha Secondary School")} — EXAM ATTENDANCE SHEET</h3>
       <p class="muted">Exam: ${escapeHtml(d.exam || "")} (${escapeHtml(d.year || "")}) | Class: ${escapeHtml(d.className || "")} | Section: ${escapeHtml(d.section || "")}</p>
       <table class="data-table">
         <thead><tr><th>Roll</th><th>Student ID</th><th>Name</th><th>Signature</th></tr></thead>
@@ -939,27 +669,67 @@ document.getElementById("genExamAttBtn")?.addEventListener("click", async () => 
   `;
 });
 
-document.getElementById("printAaBtn")?.addEventListener("click", () => window.print());
-
-document.getElementById("loadDailyAttBtn")?.addEventListener("click", async () => {
-  const msgEl = document.getElementById("adminDailyAttMsg");
-  const wrap = document.getElementById("dailyAttTableWrap");
-  msgEl.textContent = "হাজিরা তালিকা লোড হচ্ছে...";
-  const data = await callAdminApi("get_daily_attendance", {
-    date: document.getElementById("dailyAttDate").value,
-    className: document.getElementById("dailyAttClass").value,
-    section: document.getElementById("dailyAttSection").value.trim(),
-    groupName: document.getElementById("dailyAttGroup").value.trim()
+document.getElementById("genSeatCardBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminAaMsg");
+  const area = document.getElementById("printableAaArea");
+  msgEl.textContent = "Generating seat cards...";
+  const data = await callAdminApi("get_admit_cards", {
+    exam: document.getElementById("aaExamSelect").value,
+    year: document.getElementById("aaYearInput").value,
+    className: document.getElementById("aaClassSelect").value,
+    section: document.getElementById("aaSectionInput").value || "A",
+    groupName: document.getElementById("aaGroupSelect").value,
+    rollFrom: document.getElementById("aaRollFrom").value.trim(),
+    rollTo: document.getElementById("aaRollTo").value.trim()
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "লোড করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "Failed to generate seat cards.";
+    return;
+  }
+  const cards = data.students || [];
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `${cards.length} seat cards ready.`;
+  area.innerHTML = `
+    <div class="seat-card-grid">
+      ${cards.map(st => `
+        <div class="seat-card">
+          <div class="seat-card-school">${escapeHtml(data.school || "Juniadaha Secondary School")}</div>
+          <div class="seat-card-sub">${escapeHtml(data.exam)} (${escapeHtml(data.year)}) • SEAT CARD</div>
+          <div class="seat-card-roll">ROLL: ${escapeHtml(st.Roll)}</div>
+          <div class="seat-card-info">
+            <div><strong>Name:</strong> ${escapeHtml(st.Name)}</div>
+            <div><strong>Class:</strong> ${escapeHtml(st.Class)} | <strong>Sec:</strong> ${escapeHtml(st.Section)} | <strong>Grp:</strong> ${escapeHtml(st.Group || "")}</div>
+            <div><strong>ID:</strong> ${escapeHtml(st.StudentID)}</div>
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+});
+
+document.getElementById("printAaBtn")?.addEventListener("click", () => window.print());
+
+// Regular Daily Attendance
+document.getElementById("loadDailyAttBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminDailyAttMsg");
+  const wrap = document.getElementById("dailyAttTableWrap");
+  msgEl.textContent = "Loading students...";
+  const data = await callAdminApi("get_daily_attendance", {
+    date: document.getElementById("dailyAttDate").value,
+    className: document.getElementById("dailyAttClass").value,
+    section: document.getElementById("dailyAttSection").value,
+    groupName: document.getElementById("dailyAttGroup").value
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Failed to load students.";
     return;
   }
   const list = data.students || [];
   wrap.innerHTML = `
     <table class="data-table" id="dailyAttTable">
-      <thead><tr><th>Roll</th><th>ID</th><th>Name</th><th>Section</th><th>Status</th></tr></thead>
+      <thead><tr><th>Roll</th><th>Student ID</th><th>Name</th><th>Section</th><th>Status</th></tr></thead>
       <tbody>
         ${list.map(st => `
           <tr data-sid="${escapeHtml(st.studentId)}" data-roll="${escapeHtml(st.roll)}" data-name="${escapeHtml(st.name)}" data-sec="${escapeHtml(st.section)}" data-grp="${escapeHtml(st.group)}">
@@ -980,7 +750,7 @@ document.getElementById("loadDailyAttBtn")?.addEventListener("click", async () =
     </table>
   `;
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${list.length} জন শিক্ষার্থী লোড হয়েছে।`;
+  msgEl.textContent = `${list.length} students loaded.`;
 });
 
 document.getElementById("saveDailyAttBtn")?.addEventListener("click", async () => {
@@ -999,47 +769,52 @@ document.getElementById("saveDailyAttBtn")?.addEventListener("click", async () =
   const data = await callAdminApi("save_daily_attendance", {
     date: document.getElementById("dailyAttDate").value,
     className: document.getElementById("dailyAttClass").value,
-    section: document.getElementById("dailyAttSection").value.trim(),
-    groupName: document.getElementById("dailyAttGroup").value.trim(),
+    section: document.getElementById("dailyAttSection").value,
+    groupName: document.getElementById("dailyAttGroup").value,
     records
   });
   msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
-  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
+  msgEl.textContent = data.message || data.error || "Saved.";
 });
 
+// Photo Upload & ID Cards
 document.getElementById("studentPhotoForm")?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const msgEl = document.getElementById("studentPhotoMsg");
-  const fd = new FormData(e.target);
-  const data = await callAdminApi("update_student_photo", {
-    studentId: fd.get("studentId"),
-    photoUrl: fd.get("photoUrl")
-  });
-  msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
-  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
-  if (data.ok) e.target.reset();
+  try {
+    msgEl.textContent = "Uploading and saving photo...";
+    const photoUrl = await uploadPhotoIfSelected("photoFileInput", "photoUrlInput");
+    const sid = document.getElementById("photoStudentId").value.trim();
+    const data = await callAdminApi("update_student_photo", { studentId: sid, photoUrl });
+    msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
+    msgEl.textContent = data.message || data.error || "Photo saved.";
+    if (data.ok) e.target.reset();
+  } catch (err) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = err.message || "Photo upload failed.";
+  }
 });
 
 document.getElementById("genIdCardsBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("idCardMsg");
   const area = document.getElementById("idCardsPreviewArea");
-  msgEl.textContent = "ID Card তৈরি হচ্ছে...";
+  msgEl.textContent = "Generating ID cards...";
   const qVal = document.getElementById("idCardQuery").value.trim();
   const data = await callAdminApi("get_id_cards", {
     className: document.getElementById("idCardClass").value,
-    section: document.getElementById("idCardSection").value.trim(),
-    groupName: document.getElementById("idCardGroup").value.trim(),
+    section: document.getElementById("idCardSection").value,
+    groupName: document.getElementById("idCardGroup").value,
     roll: qVal,
     studentId: qVal
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "ID Card তৈরি করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "Failed to generate ID cards.";
     return;
   }
   const cards = data.students || [];
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${cards.length} টি Student ID Card প্রস্তুত।`;
+  msgEl.textContent = `${cards.length} ID cards ready.`;
   area.innerHTML = cards.map(c => `
     <div class="id-card">
       <div class="id-card-top">
@@ -1063,3 +838,50 @@ document.getElementById("genIdCardsBtn")?.addEventListener("click", async () => 
 });
 
 document.getElementById("printIdCardsBtn")?.addEventListener("click", () => window.print());
+
+// Notices, Teachers & Gallery
+document.getElementById("adminNoticeForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msgEl = document.getElementById("adminNoticeMsg");
+  const fd = new FormData(e.target);
+  const res = await callAdminApi("add_notice", {
+    category: fd.get("category"),
+    published: fd.get("published"),
+    title: fd.get("title"),
+    details: fd.get("details")
+  });
+  msgEl.className = "form-msg " + (res.ok ? "msg-ok" : "msg-err");
+  msgEl.textContent = res.message || res.error || "Notice published.";
+  if (res.ok) { e.target.reset(); loadPortalData(); }
+});
+
+document.getElementById("adminTeacherForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msgEl = document.getElementById("adminTeacherMsg");
+  const fd = new FormData(e.target);
+  const res = await callAdminApi("add_teacher", {
+    name: fd.get("name"),
+    designation: fd.get("designation"),
+    subject: fd.get("subject"),
+    phone: fd.get("phone"),
+    photoUrl: fd.get("photoUrl")
+  });
+  msgEl.className = "form-msg " + (res.ok ? "msg-ok" : "msg-err");
+  msgEl.textContent = res.message || res.error || "Teacher added.";
+  if (res.ok) { e.target.reset(); loadPortalData(); }
+});
+
+document.getElementById("adminGalleryForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msgEl = document.getElementById("adminGalleryMsg");
+  const fd = new FormData(e.target);
+  const res = await callAdminApi("add_gallery", {
+    title: fd.get("title"),
+    category: fd.get("category"),
+    imageUrl: fd.get("imageUrl"),
+    caption: fd.get("caption")
+  });
+  msgEl.className = "form-msg " + (res.ok ? "msg-ok" : "msg-err");
+  msgEl.textContent = res.message || res.error || "Gallery photo added.";
+  if (res.ok) { e.target.reset(); loadPortalData(); }
+});
