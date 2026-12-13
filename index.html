@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>জুনিয়াদহ মাধ্যমিক বিদ্যালয় | পাবলিক ওয়েব পোর্টাল</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">EIIN: 117465</div>
+        <div>
+          <h1 id="schoolTitle">জুনিয়াদহ মাধ্যমিক বিদ্যালয়</h1>
+          <p id="schoolSubtitle">হিসনাপাড়া, তারাগুনিয়া-৭০৫১, দৌলতপুর, কুষ্টিয়া • প্রতিষ্ঠিত: ১৮৭২</p>
+        </div>
+      </div>
+      <nav class="nav">
+        <a href="#notices">নোটিশ বোর্ড</a>
+        <a href="#admission">ভর্তি ২০২৭</a>
+        <a href="#result">রেজাল্ট সার্চ</a>
+        <a href="#teachers">শিক্ষক তালিকা</a>
+        <a href="#gallery">গ্যালারি</a>
+        <a href="#contact">যোগাযোগ</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="pill">অফিসিয়াল পাবলিক ওয়েব পোর্টাল</span>
+        <h2>সুশিক্ষা, শৃঙ্খলা ও আধুনিক প্রযুক্তির সমন্বয়ে আলোকিত আগামী</h2>
+        <p>
+          জুনিয়াদহ মাধ্যমিক বিদ্যালয়ের সর্বশেষ নোটিশ, ২০২৭ শিক্ষাবর্ষের ভর্তি তথ্য ও অনলাইন প্রাথমিক আবেদন,
+          শিক্ষক পরিচিতি, ক্যাম্পাস গ্যালারি এবং প্রকাশিত ফলাফল এক ঠিকানায় দেখুন।
+        </p>
+        <div class="hero-actions">
+          <a href="#admission" class="btn btn-primary">ভর্তি আবেদন করুন</a>
+          <a href="#result" class="btn btn-outline">রেজাল্ট দেখুন</a>
+        </div>
+      </div>
+      <div class="info-card">
+        <h3>প্রতিষ্ঠানের তথ্য</h3>
+        <ul>
+          <li><strong>EIIN নম্বর:</strong> 117465</li>
+          <li><strong>প্রতিষ্ঠাকাল:</strong> ১৮৭২ খ্রিস্টাব্দ</li>
+          <li><strong>ঠিকানা:</strong> <span id="schoolAddress">হিসনাপাড়া, তারাগুনিয়া-৭০৫১, দৌলতপুর, কুষ্টিয়া</span></li>
+          <li><strong>মোবাইল:</strong> <span id="schoolPhone">01793627286</span></li>
+          <li><strong>ইমেইল:</strong> <span id="schoolEmail">bijoyshek361@gmail.com</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-content">
+    <section id="notices" class="section">
+      <div class="section-head">
+        <h2>নোটিশ বোর্ড ও বিজ্ঞপ্তি</h2>
+        <span id="noticeStatus" class="muted">লোড হচ্ছে...</span>
+      </div>
+      <div id="noticeList" class="notice-list"></div>
+    </section>
+
+    <section id="admission" class="section two-col">
+      <div class="card">
+        <h2 id="admissionTitle">২০২৭ শিক্ষাবর্ষে ভর্তি তথ্য</h2>
+        <p class="muted">নির্ধারিত সময়ের মধ্যে অনলাইনে প্রাথমিক ভর্তি আবেদন সম্পন্ন করুন।</p>
+        <div class="meta-box">
+          <div><strong>আবেদনের শেষ তারিখ:</strong> <span id="deadlineText">১৫ ডিসেম্বর ২০২৬</span></div>
+          <div><strong>ভর্তি পরীক্ষার তারিখ:</strong> <span id="testDateText">২২ ডিসেম্বর ২০২৬</span></div>
+          <div><strong>ভর্তিযোগ্য শ্রেণি:</strong> ষষ্ঠ, সপ্তম, অষ্টম ও নবম শ্রেণি</div>
+        </div>
+        <ul class="checklist">
+          <li>জন্ম নিবন্ধন সনদের ফটোকপি</li>
+          <li>পূর্ববর্তী শ্রেণির প্রশংসাপত্র / টিসি</li>
+          <li>শিক্ষার্থীর ২ কপি পাসপোর্ট সাইজ ছবি</li>
+          <li>অভিভাবকের জাতীয় পরিচয়পত্রের কপি</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>অনলাইন ভর্তি আবেদন ফর্ম</h2>
+        <form id="admissionForm" class="form-grid">
+          <label>
+            শিক্ষার্থীর নাম *
+            <input type="text" name="studentName" required placeholder="শিক্ষার্থীর পূর্ণ নাম" />
+          </label>
+          <div class="row-2">
+            <label>
+              ভর্তিচ্ছু শ্রেণি *
+              <select name="classApplying" required>
+                <option value="">নির্বাচন করুন</option>
+                <option value="6">ষষ্ঠ শ্রেণি (Class 6)</option>
+                <option value="7">সপ্তম শ্রেণি (Class 7)</option>
+                <option value="8">অষ্টম শ্রেণি (Class 8)</option>
+                <option value="9">নবম শ্রেণি (Class 9)</option>
+              </select>
+            </label>
+            <label>
+              বিভাগ (প্রযোজ্য ক্ষেত্রে)
+              <select name="group">
+                <option value="">প্রযোজ্য নয়</option>
+                <option value="Science">বিজ্ঞান (Science)</option>
+                <option value="Humanities">মানবিক (Humanities)</option>
+                <option value="Business Studies">ব্যবসায় শিক্ষা</option>
+              </select>
+            </label>
+          </div>
+          <label>
+            জন্ম নিবন্ধন নম্বর
+            <input type="text" name="birthRegNo" placeholder="১৭ ডিজিটের জন্ম নিবন্ধন নম্বর" />
+          </label>
+          <div class="row-2">
+            <label>
+              পিতার নাম *
+              <input type="text" name="fatherName" required />
+            </label>
+            <label>
+              মাতার নাম *
+              <input type="text" name="motherName" required />
+            </label>
+          </div>
+          <div class="row-2">
+            <label>
+              যোগাযোগের মোবাইল নম্বর *
+              <input type="tel" name="mobile" required placeholder="01XXXXXXXXX" />
+            </label>
+            <label>
+              ঠিকানা *
+              <input type="text" name="address" required placeholder="গ্রাম / ডাকঘর / থানা" />
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">আবেদন জমা দিন</button>
+          <div id="admissionMsg" class="form-msg"></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="result" class="section card">
+      <div class="section-head">
+        <div>
+          <h2>পাবলিক রেজাল্ট সার্চ</h2>
+          <p class="muted">শ্রেণি, পরীক্ষা ও রোল অথবা স্টুডেন্ট আইডি দিয়ে ফলাফল যাচাই করুন।</p>
+        </div>
+        <span id="publishBadge" class="publish-badge">পাবলিশড রেজাল্ট সক্রিয়</span>
+      </div>
+      <form id="resultForm" class="result-form">
+        <label>
+          শ্রেণি *
+          <select name="className" required>
+            <option value="">নির্বাচন করুন</option>
+            <option value="6">ষষ্ঠ শ্রেণি</option>
+            <option value="7">সপ্তম শ্রেণি</option>
+            <option value="8">অষ্টম শ্রেণি</option>
+            <option value="9">নবম শ্রেণি</option>
+            <option value="10">দশম শ্রেণি</option>
+          </select>
+        </label>
+        <label>
+          পরীক্ষা
+          <select id="examSelect" name="exam">
+            <option value="Annual">বার্ষিক পরীক্ষা (Annual)</option>
+            <option value="Half Yearly">অর্ধবার্ষিক পরীক্ষা (Half Yearly)</option>
+            <option value="Test">নির্বাচনী পরীক্ষা (Test)</option>
+          </select>
+        </label>
+        <label>
+          রোল নম্বর
+          <input type="text" name="roll" placeholder="যেমন: 1" />
+        </label>
+        <label>
+          অথবা স্টুডেন্ট আইডি
+          <input type="text" name="studentId" placeholder="যেমন: JHS-101" />
+        </label>
+        <div class="align-end">
+          <button type="submit" class="btn btn-primary">রেজাল্ট দেখুন</button>
+        </div>
+      </form>
+      <div id="resultOutput" class="result-box"></div>
+    </section>
+
+    <section id="teachers" class="section card">
+      <div class="section-head">
+        <h2>শিক্ষক ও কর্মচারী তালিকা</h2>
+        <span id="teacherStatus" class="muted">লোড হচ্ছে...</span>
+      </div>
+      <div id="teacherGrid" class="teacher-grid"></div>
+    </section>
+
+    <section id="gallery" class="section card">
+      <div class="section-head">
+        <h2>ক্যাম্পাস গ্যালারি ও পরিচিতি</h2>
+        <span id="galleryStatus" class="muted">লোড হচ্ছে...</span>
+      </div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+
+    <section id="contact" class="section card">
+      <h2>সরাসরি যোগাযোগ</h2>
+      <form id="contactForm" class="form-grid">
+        <div class="row-2">
+          <label>
+            আপনার নাম *
+            <input type="text" name="senderName" required />
+          </label>
+          <label>
+            মোবাইল নম্বর *
+            <input type="tel" name="phone" required />
+          </label>
+        </div>
+        <label>
+          বিষয় *
+          <input type="text" name="subject" required />
+        </label>
+        <label>
+          বার্তা *
+          <textarea name="message" rows="3" required></textarea>
+        </label>
+        <button type="submit" class="btn btn-outline">বার্তা পাঠান</button>
+        <div id="contactMsg" class="form-msg"></div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>© ২০২৬ জুনিয়াদহ মাধ্যমিক বিদ্যালয় (EIIN: 117465) • হিসনাপাড়া, দৌলতপুর, কুষ্টিয়া</p>
+      <p>01793627286 • bijoyshek361@gmail.com</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
