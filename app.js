@@ -136,7 +136,11 @@ async function loadPortalData() {
     if (data && data.ok) {
       if (data.school) {
         if (data.school.name) document.getElementById("schoolTitle").textContent = data.school.name;
-        if (data.school.address) document.getElementById("schoolAddress").textContent = data.school.address;
+        if (data.school.address) {
+          document.getElementById("schoolAddress").textContent = data.school.address;
+          const subEl = document.getElementById("schoolSubtitle");
+          if (subEl) subEl.textContent = `${data.school.address} • প্রতিষ্ঠিত: ১৮৭২`;
+        }
         if (data.school.phone) document.getElementById("schoolPhone").textContent = data.school.phone;
         if (data.school.email) document.getElementById("schoolEmail").textContent = data.school.email;
       }
