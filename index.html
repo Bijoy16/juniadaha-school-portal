@@ -281,6 +281,8 @@
           <button type="button" class="admin-tab" data-tab="tab-daily-att">Regular Attendance</button>
           <button type="button" class="admin-tab" data-tab="tab-id-photo">Photo, Student Edit &amp; ID Card</button>
           <button type="button" class="admin-tab" data-tab="tab-people">Teachers &amp; Gallery</button>
+          <button type="button" class="admin-tab" data-tab="tab-fees">Fees Management</button>
+          <button type="button" class="admin-tab" data-tab="tab-upgrade-merit">Class Upgrade 2027 &amp; Merit</button>
           <button type="button" class="admin-tab" data-tab="tab-config">School Config</button>
           <button type="button" class="admin-tab" data-tab="tab-inbox">Applications &amp; Inbox</button>
         </div>
@@ -467,7 +469,8 @@
               </div>
             </label>
             <div class="full admin-actions-inline">
-              <button type="button" id="genAdmitCardBtn" class="btn btn-primary">Exam Admit Card তৈরি করুন</button>
+              <button type="button" id="genAdmitCardBtn" class="btn btn-primary">Exam Admit Card + Routine (A4)</button>
+              <button type="button" id="aaNumberSheetBtn" class="btn btn-primary">Number Sheet (A4)</button>
               <button type="button" id="genExamAttBtn" class="btn btn-outline">Exam Attendance Sheet</button>
               <button type="button" id="genSeatCardBtn" class="btn btn-outline">Generate Seat Cards</button>
               <button type="button" id="printAaBtn" class="btn btn-outline">Print (A4)</button>
@@ -658,6 +661,134 @@
             <div class="full"><button type="submit" class="btn btn-primary">গ্যালারিতে যুক্ত করুন</button></div>
           </form>
           <p id="adminGalleryMsg" class="form-msg"></p>
+        </div>
+
+
+        <!-- Fees Management Tab -->
+        <div id="tab-fees" class="admin-tab-panel">
+          <h4>Fees Management &amp; Fee Collection</h4>
+          <div class="form-grid">
+            <label>Class
+              <select id="feeClassSelect">
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10">Class 10</option>
+              </select>
+            </label>
+            <label>Section
+              <select id="feeSectionSelect">
+                <option value="">All Sections</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select>
+            </label>
+            <label>Division / Group
+              <select id="feeGroupSelect">
+                <option value="">All Divisions</option>
+                <option value="General">General</option>
+                <option value="Science">Science</option>
+                <option value="Humanities">Humanities</option>
+                <option value="Business Studies">Business Studies</option>
+              </select>
+            </label>
+            <label>Fee Type
+              <select id="feeTypeSelect">
+                <option value="Monthly Tuition Fee">Monthly Tuition Fee</option>
+                <option value="AdmissionFee">Admission Fee</option>
+                <option value="HalfYearlyExamFee">Half Yearly Exam Fee</option>
+                <option value="AnnualExamFee">Annual Exam Fee</option>
+              </select>
+            </label>
+            <label>Year <input type="text" id="feeYearInput" value="2026" /></label>
+            <div class="full admin-actions-inline">
+              <button type="button" id="loadFeeSheetBtn" class="btn btn-primary">Load Fee Sheet</button>
+              <button type="button" id="printFeeSheetBtn" class="btn btn-outline">Print Fee Sheet (A4)</button>
+            </div>
+          </div>
+          <p id="adminFeeMsg" class="form-msg"></p>
+          <div id="feeSheetTableWrap" class="table-wrap" style="margin-top:14px;"></div>
+
+          <hr class="divider" />
+          <h4>Collect Student Fee (Receipt Entry)</h4>
+          <form id="collectFeeForm" class="form-grid">
+            <label>Student ID * <input type="text" id="collectFeeStudentId" required placeholder="e.g. 7537778" /></label>
+            <label>Amount (BDT) * <input type="number" id="collectFeeAmount" required min="1" placeholder="e.g. 200" /></label>
+            <label>Payment Mode
+              <select id="collectFeeMode">
+                <option value="Cash">Cash</option>
+                <option value="bKash">bKash</option>
+                <option value="Bank">Bank</option>
+              </select>
+            </label>
+            <label>Remarks <input type="text" id="collectFeeRemarks" placeholder="Optional note" /></label>
+            <div class="full"><button type="submit" class="btn btn-primary">Record Fee Payment</button></div>
+          </form>
+          <p id="collectFeeMsg" class="form-msg"></p>
+        </div>
+
+        <!-- Class Upgrade 2027 & Combined Merit List Tab -->
+        <div id="tab-upgrade-merit" class="admin-tab-panel">
+          <h4>Class Upgrade 2027 &amp; Combined Merit List</h4>
+          <div class="form-grid">
+            <label>Exam
+              <select id="umExamSelect">
+                <option value="Annual Examination">Annual Examination</option>
+                <option value="Half Yearly Examination">Half Yearly Examination</option>
+                <option value="Test Examination">Test Examination</option>
+                <option value="Pre-Test Examination">Pre-Test Examination</option>
+              </select>
+            </label>
+            <label>Result Year <input type="text" id="umYearInput" value="2026" /></label>
+            <label>From Class (Current)
+              <select id="umFromClassSelect">
+                <option value="6">Class 6</option>
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+              </select>
+            </label>
+            <label>To Class (2027)
+              <select id="umToClassSelect">
+                <option value="7">Class 7</option>
+                <option value="8">Class 8</option>
+                <option value="9">Class 9</option>
+                <option value="10">Class 10</option>
+              </select>
+            </label>
+            <label>Section
+              <select id="umSectionSelect">
+                <option value="">All Sections</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select>
+            </label>
+            <label>Division / Group
+              <select id="umGroupSelect">
+                <option value="">All Divisions</option>
+                <option value="General">General</option>
+                <option value="Science">Science</option>
+                <option value="Humanities">Humanities</option>
+                <option value="Business Studies">Business Studies</option>
+              </select>
+            </label>
+            <label>Target Session Year <input type="text" id="umTargetYearInput" value="2027" /></label>
+            <label style="display:flex;align-items:center;gap:8px;padding-top:22px;">
+              <input type="checkbox" id="umPromoteAllCheckbox" /> Promote all students (ignore fail status)
+            </label>
+            <div class="full admin-actions-inline">
+              <button type="button" id="genCombinedMeritBtn" class="btn btn-primary">Combined Merit List (A4)</button>
+              <button type="button" id="runClassUpgrade2027Btn" class="btn btn-outline">Upgrade Class to 2027</button>
+              <button type="button" id="printUmAreaBtn" class="btn btn-outline">Print (A4)</button>
+            </div>
+          </div>
+          <p id="adminUmMsg" class="form-msg"></p>
+          <div id="printableUmArea" class="printable-area" style="margin-top:14px;"></div>
         </div>
 
         <!-- 5. Config Tab -->

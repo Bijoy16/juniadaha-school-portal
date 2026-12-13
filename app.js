@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIX5uXez0mKnivLqyNYDCjswH6WLTBnYeajeJMsVsymPH3yWVueYMNK6GiBAPYfThN/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwROFRV4ZMSYBv8Z53FhpC6aucaa5TXOlXdOuLgoWuhYCvkrqxDbE4NuctnojbNk44s/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -1471,3 +1471,251 @@ document.getElementById("adminStudentEditForm")?.addEventListener("submit", asyn
   msgEl.className = "form-msg " + (res.ok ? "msg-ok" : "msg-err");
   msgEl.textContent = res.message || res.error || "Saved.";
 });
+
+
+document.getElementById("aaNumberSheetBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminAaMsg");
+  const area = document.getElementById("printableAaArea");
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Generating Number Sheet in Admit Card section...";
+  const data = await callAdminApi("get_number_sheet", {
+    exam: document.getElementById("aaExamSelect").value,
+    year: document.getElementById("aaYearInput").value,
+    className: document.getElementById("aaClassSelect").value,
+    section: document.getElementById("aaSectionInput").value,
+    groupName: document.getElementById("aaGroupSelect").value
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Failed to generate Number Sheet.";
+    return;
+  }
+  const rows = data.students || [];
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `Number Sheet ready (${rows.length} students). Press Print (A4) or Ctrl+P.`;
+  area.innerHTML = `
+    <div class="marksheet-box a4-sheet bordered-marksheet">
+      <div class="marksheet-head" style="text-align:center;">
+        <h2 style="margin:0;font-size:19px;font-weight:800;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</h2>
+        <div class="muted">${escapeHtml(data.school?.address || "Juniadaha, Bheramara, Kushtia")}</div>
+        <div style="margin-top:4px;font-weight:800;font-size:14px;">NUMBER SHEET (TEACHER MARK COLLECTION SHEET)</div>
+        <div style="font-size:12px;">Exam: <strong>${escapeHtml(data.exam)} (${escapeHtml(data.year)})</strong> | Class: <strong>${escapeHtml(data.className)}</strong> | Section: <strong>${escapeHtml(data.section)}</strong> | Group: <strong>${escapeHtml(data.groupName)}</strong></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table pdf-tab-table">
+          <thead>
+            <tr>
+              <th>Roll</th>
+              <th>Student ID</th>
+              <th>Student Name</th>
+              <th>Sec</th>
+              <th>CQ</th>
+              <th>MCQ</th>
+              <th>Practical</th>
+              <th>Total Marks</th>
+              <th>Teacher Sign</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td style="text-align:center;">${escapeHtml(r.roll)}</td>
+                <td style="text-align:center;">${escapeHtml(r.studentId)}</td>
+                <td><strong>${escapeHtml(r.name)}</strong></td>
+                <td style="text-align:center;">${escapeHtml(r.section)}</td>
+                <td style="text-align:center;">${r.cq ? escapeHtml(r.cq) : ""}</td>
+                <td style="text-align:center;">${r.mcq ? escapeHtml(r.mcq) : ""}</td>
+                <td style="text-align:center;">${r.practical ? escapeHtml(r.practical) : ""}</td>
+                <td style="text-align:center;"><strong>${r.total ? escapeHtml(r.total) : ""}</strong></td>
+                <td></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="ms-sign-row" style="margin-top:26px;">
+        <span>Subject Teacher Signature</span>
+        <span>Head Teacher Signature</span>
+      </div>
+    </div>
+  `;
+});
+
+document.getElementById("loadFeeSheetBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminFeeMsg");
+  const wrap = document.getElementById("feeSheetTableWrap");
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Loading Fee Sheet...";
+  const data = await callAdminApi("get_fee_collection", {
+    className: document.getElementById("feeClassSelect").value,
+    section: document.getElementById("feeSectionSelect").value,
+    groupName: document.getElementById("feeGroupSelect").value,
+    feeType: document.getElementById("feeTypeSelect").value,
+    year: document.getElementById("feeYearInput").value
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Failed to load Fee Sheet.";
+    return;
+  }
+  const list = data.students || [];
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `Loaded ${list.length} students for ${data.feeType} (${data.year}).`;
+  wrap.innerHTML = `
+    <div class="marksheet-box a4-sheet bordered-marksheet">
+      <div class="marksheet-head" style="text-align:center;">
+        <h3 style="margin:0;">Student Fee Sheet — Class ${escapeHtml(data.className)} (${escapeHtml(data.year)})</h3>
+        <div class="muted">Fee Head: ${escapeHtml(data.feeType)}</div>
+      </div>
+      <table class="data-table pdf-tab-table">
+        <thead>
+          <tr>
+            <th>Roll</th>
+            <th>Student ID</th>
+            <th>Name</th>
+            <th>Section</th>
+            <th>Fee Due</th>
+            <th>Paid</th>
+            <th>Balance</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${list.map(st => `
+            <tr>
+              <td style="text-align:center;">${escapeHtml(st.roll)}</td>
+              <td style="text-align:center;">${escapeHtml(st.studentId)}</td>
+              <td><strong>${escapeHtml(st.name)}</strong></td>
+              <td style="text-align:center;">${escapeHtml(st.section)}</td>
+              <td style="text-align:right;">${escapeHtml(st.feeDue)}</td>
+              <td style="text-align:right;">${escapeHtml(st.paidAmount)}</td>
+              <td style="text-align:right;"><strong>${escapeHtml(st.dueBalance)}</strong></td>
+              <td style="text-align:center;">${escapeHtml(st.status)}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+});
+
+document.getElementById("printFeeSheetBtn")?.addEventListener("click", () => window.print());
+
+document.getElementById("collectFeeForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msgEl = document.getElementById("collectFeeMsg");
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Recording fee payment...";
+  const data = await callAdminApi("collect_fee", {
+    studentId: document.getElementById("collectFeeStudentId").value.trim(),
+    amount: document.getElementById("collectFeeAmount").value,
+    className: document.getElementById("feeClassSelect").value,
+    section: document.getElementById("feeSectionSelect").value,
+    groupName: document.getElementById("feeGroupSelect").value,
+    feeType: document.getElementById("feeTypeSelect").value,
+    year: document.getElementById("feeYearInput").value,
+    paymentMode: document.getElementById("collectFeeMode").value,
+    remarks: document.getElementById("collectFeeRemarks").value.trim()
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Failed to record fee payment.";
+    return;
+  }
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `${data.message || "Fee recorded."} Receipt: ${data.receiptId || ""}`;
+  document.getElementById("collectFeeAmount").value = "";
+  document.getElementById("collectFeeRemarks").value = "";
+});
+
+document.getElementById("genCombinedMeritBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminUmMsg");
+  const area = document.getElementById("printableUmArea");
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Generating Combined Merit List...";
+  const data = await callAdminApi("get_combined_merit_list", {
+    exam: document.getElementById("umExamSelect").value,
+    year: document.getElementById("umYearInput").value,
+    className: document.getElementById("umFromClassSelect").value,
+    groupName: document.getElementById("umGroupSelect").value
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Failed to load Combined Merit List.";
+    return;
+  }
+  const rows = data.students || [];
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `Combined Merit List ready (${rows.length} students) for Class ${data.className}.`;
+  area.innerHTML = `
+    <div class="marksheet-box a4-sheet bordered-marksheet">
+      <div class="marksheet-head" style="text-align:center;">
+        <h2 style="margin:0;font-size:19px;font-weight:800;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</h2>
+        <div class="muted">${escapeHtml(data.school?.address || "Juniadaha, Bheramara, Kushtia")}</div>
+        <div style="margin-top:4px;font-weight:800;font-size:14px;">COMBINED MERIT LIST — CLASS ${escapeHtml(data.className)}</div>
+        <div style="font-size:12px;">Exam: <strong>${escapeHtml(data.exam)} (${escapeHtml(data.year)})</strong> | Division: <strong>${escapeHtml(data.groupName)}</strong></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table pdf-tab-table">
+          <thead>
+            <tr>
+              <th>Combined Merit</th>
+              <th>Section</th>
+              <th>Roll</th>
+              <th>Student ID</th>
+              <th>Student Name</th>
+              <th>Total Marks</th>
+              <th>GPA</th>
+              <th>Grade</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map(r => `
+              <tr>
+                <td style="text-align:center;"><strong>${escapeHtml(r.combinedMerit)}</strong></td>
+                <td style="text-align:center;">${escapeHtml(r.section || "")}</td>
+                <td style="text-align:center;">${escapeHtml(r.roll || "")}</td>
+                <td style="text-align:center;">${escapeHtml(r.studentId || "")}</td>
+                <td><strong>${escapeHtml(r.name || "")}</strong></td>
+                <td style="text-align:center;">${escapeHtml(r.total || "")}</td>
+                <td style="text-align:center;">${escapeHtml(r.gpa || "")}</td>
+                <td style="text-align:center;">${escapeHtml(r.grade || "")}</td>
+                <td style="text-align:center;">${escapeHtml(r.status || r.result || "")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="ms-sign-row" style="margin-top:24px;">
+        <span>Academic Committee</span>
+        <span>Head Teacher Signature</span>
+      </div>
+    </div>
+  `;
+});
+
+document.getElementById("runClassUpgrade2027Btn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminUmMsg");
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Upgrading students to Class 2027...";
+  const data = await callAdminApi("class_upgrade_2027", {
+    fromClass: document.getElementById("umFromClassSelect").value,
+    toClass: document.getElementById("umToClassSelect").value,
+    section: document.getElementById("umSectionSelect").value,
+    groupName: document.getElementById("umGroupSelect").value,
+    exam: document.getElementById("umExamSelect").value,
+    year: document.getElementById("umYearInput").value,
+    targetYear: document.getElementById("umTargetYearInput").value,
+    promoteAll: document.getElementById("umPromoteAllCheckbox").checked
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Class upgrade failed.";
+    return;
+  }
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `Successfully upgraded ${data.upgradedCount} students from Class ${data.fromClass} to Class ${data.toClass} (${data.targetYear}).`;
+});
+
+document.getElementById("printUmAreaBtn")?.addEventListener("click", () => window.print());
