@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzR7E-ZbSDQAKKwv6HoxYdImk9t9XniapVlxx1sp99FrIrvczwXFaoFL-1_9MU9lpr5/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxQqPZb_nmMC5bRhNqpy15mVnALwlPOJws0Q0mM4sX26b4tWwYaSTbKuFnV2V7KyeJe/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -174,7 +174,7 @@ document.getElementById("admissionForm").addEventListener("submit", async (e) =>
 
   if (!isConfiguredUrl()) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "আগে app.js ফাইলে APPS_SCRIPT_URL সেট করুন।";
+    msgEl.textContent = "Please set APPS_SCRIPT_URL in app.js first.";
     return;
   }
 
@@ -209,7 +209,7 @@ document.getElementById("resultForm").addEventListener("submit", async (e) => {
   const outEl = document.getElementById("resultOutput");
 
   if (!isConfiguredUrl()) {
-    outEl.innerHTML = `<p class="msg-err">আগে app.js ফাইলে APPS_SCRIPT_URL সেট করুন।</p>`;
+    outEl.innerHTML = `<p class="msg-err">Please set APPS_SCRIPT_URL in app.js first.</p>`;
     return;
   }
 
@@ -295,7 +295,7 @@ document.getElementById("contactForm").addEventListener("submit", async (e) => {
 
   if (!isConfiguredUrl()) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "আগে app.js ফাইলে APPS_SCRIPT_URL সেট করুন।";
+    msgEl.textContent = "Please set APPS_SCRIPT_URL in app.js first.";
     return;
   }
 
@@ -370,28 +370,28 @@ document.getElementById("adminLoginForm")?.addEventListener("submit", async (e) 
   const pw = document.getElementById("adminPasswordInput").value.trim();
   if (!isConfiguredUrl()) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "আগে app.js ফাইলে APPS_SCRIPT_URL সেট করুন।";
+    msgEl.textContent = "Please set APPS_SCRIPT_URL in app.js first.";
     return;
   }
   msgEl.className = "form-msg";
-  msgEl.textContent = "লগইন যাচাই করা হচ্ছে...";
+  msgEl.textContent = "Verifying login...";
   ADMIN_PASS = pw;
   try {
     const data = await callAdminApi("login");
     if (data && data.ok) {
       sessionStorage.setItem("JHS_ADMIN_PASS", pw);
       msgEl.className = "form-msg msg-ok";
-      msgEl.textContent = data.message || "লগইন সফল হয়েছে।";
+      msgEl.textContent = data.message || "Login successful.";
       showAdminLoggedInUI();
     } else {
       showAdminLoggedOutUI();
       msgEl.className = "form-msg msg-err";
-      msgEl.textContent = (data && data.error) || "লগইন ব্যর্থ হয়েছে।";
+      msgEl.textContent = (data && data.error) || "Login failed.";
     }
   } catch (err) {
     showAdminLoggedOutUI();
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = "সার্ভারের সাথে সংযোগ করা যায়নি।";
+    msgEl.textContent = "Could not connect to server.";
   }
 });
 
@@ -464,7 +464,7 @@ document.getElementById("loadMarksBtn")?.addEventListener("click", async () => {
   const subjectCode = subSel.value;
 
   msgEl.className = "form-msg";
-  msgEl.textContent = "শিক্ষার্থী ও বিষয় লোড হচ্ছে...";
+  msgEl.textContent = "শিক্ষার্থী ও বিষয় Loading...";
   const data = await callAdminApi("load_marks_sheet", {
     exam, year, className, section, groupName, subjectCode
   });
@@ -611,7 +611,7 @@ document.getElementById("adminConfigForm")?.addEventListener("submit", async (e)
 
 document.getElementById("loadAdmissionsBtn")?.addEventListener("click", async () => {
   const wrap = document.getElementById("adminInboxWrap");
-  wrap.innerHTML = `<p class="muted">লোড হচ্ছে...</p>`;
+  wrap.innerHTML = `<p class="muted">Loading...</p>`;
   const data = await callAdminApi("list_admissions");
   const rows = (data && data.rows) || [];
   if (!rows.length) {
@@ -630,7 +630,7 @@ document.getElementById("loadAdmissionsBtn")?.addEventListener("click", async ()
 
 document.getElementById("loadMessagesBtn")?.addEventListener("click", async () => {
   const wrap = document.getElementById("adminInboxWrap");
-  wrap.innerHTML = `<p class="muted">লোড হচ্ছে...</p>`;
+  wrap.innerHTML = `<p class="muted">Loading...</p>`;
   const data = await callAdminApi("list_messages");
   const rows = (data && data.rows) || [];
   if (!rows.length) {
@@ -653,32 +653,52 @@ function renderMarksheetHtml(schoolName, schoolAddr, exam, year, st, logoUrl, fa
   const clsVal = st.className || fallbackClass || "";
   const secVal = st.section || fallbackSection || "";
   return `
-    <div class="marksheet-box a4-sheet">
+    <div class="marksheet-box a4-sheet bordered-marksheet">
       <div class="marksheet-head">
         <div class="ms-head-flex">
-          ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="Logo" class="ms-school-logo" onerror="this.style.display='none'" />` : ""}
+          ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="Logo" class="ms-school-logo" onerror="this.style.display='none'" />` : `<div class="ms-logo-spacer"></div>`}
           <div class="ms-head-center">
             <h2 class="ms-school-title">${escapeHtml(schoolName || "Juniadaha Secondary School")}</h2>
             <div class="muted">${escapeHtml(schoolAddr || "Juniadaha, Bheramara, Kushtia")} • ESTD: 1872 | EIIN NO: 117465</div>
-            <div style="margin-top:4px;font-weight:700;">ACADEMIC TRANSCRIPT/MARKSHEET</div>
-            <div class="muted">${escapeHtml(exam)} - ${escapeHtml(year)}</div>
+            <div style="margin-top:4px;font-weight:800;font-size:15px;letter-spacing:0.4px;">ACADEMIC TRANSCRIPT / MARKSHEET</div>
+            <div class="muted" style="font-weight:600;">${escapeHtml(exam)} - ${escapeHtml(year)}</div>
           </div>
+          <table class="gpa-scale-table">
+            <thead>
+              <tr><th>Range</th><th>Grade</th><th>GPA</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>80-100</td><td>A+</td><td>5.00</td></tr>
+              <tr><td>70-79</td><td>A</td><td>4.00</td></tr>
+              <tr><td>60-69</td><td>A-</td><td>3.50</td></tr>
+              <tr><td>50-59</td><td>B</td><td>3.00</td></tr>
+              <tr><td>40-49</td><td>C</td><td>2.00</td></tr>
+              <tr><td>33-39</td><td>D</td><td>1.00</td></tr>
+              <tr><td>00-32</td><td>F</td><td>0.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="ms-student-info-wrap">
+        <div class="ms-meta-grid ms-meta-flex">
+          <div><strong>Student Name:</strong> ${escapeHtml(st.name || "")}</div>
+          <div><strong>Class:</strong> ${escapeHtml(clsVal)}</div>
+          <div><strong>Father Name:</strong> ${escapeHtml(st.fatherName || "")}</div>
+          <div><strong>Section:</strong> ${escapeHtml(secVal)}</div>
+          <div><strong>Mother Name:</strong> ${escapeHtml(st.motherName || "")}</div>
+          <div><strong>Group:</strong> ${escapeHtml(st.group || "")}</div>
+          <div><strong>Student ID:</strong> ${escapeHtml(st.studentId || "")}</div>
+          <div><strong>Roll:</strong> ${escapeHtml(st.roll || "")}</div>
+          <div><strong>Registration No:</strong> ${escapeHtml(st.registrationNo || "")}</div>
+          <div><strong>Merit:</strong> ${escapeHtml(st.merit ? "Merit " + st.merit : "See class tabulation")}</div>
+        </div>
+        <div class="ms-photo-side">
           ${st.photoUrl ? `<img src="${escapeHtml(st.photoUrl)}" alt="Photo" class="ms-student-photo" onerror="this.style.display='none'" />` : `<div class="ms-student-photo-placeholder">PHOTO</div>`}
         </div>
       </div>
-      <div class="ms-meta-grid">
-        <div><strong>Student Name:</strong> ${escapeHtml(st.name || "")}</div>
-        <div><strong>Class:</strong> ${escapeHtml(clsVal)}</div>
-        <div><strong>Father Name:</strong> ${escapeHtml(st.fatherName || "")}</div>
-        <div><strong>Section:</strong> ${escapeHtml(secVal)}</div>
-        <div><strong>Mother Name:</strong> ${escapeHtml(st.motherName || "")}</div>
-        <div><strong>Group:</strong> ${escapeHtml(st.group || "")}</div>
-        <div><strong>Student ID:</strong> ${escapeHtml(st.studentId || "")}</div>
-        <div><strong>Roll:</strong> ${escapeHtml(st.roll || "")}</div>
-        <div><strong>Registration No:</strong> ${escapeHtml(st.registrationNo || "")}</div>
-        <div><strong>Merit:</strong> ${escapeHtml(st.merit ? "Merit " + st.merit : "See class tabulation")}</div>
-      </div>
-      <table class="data-table">
+
+      <table class="data-table ms-marks-table">
         <thead>
           <tr>
             <th>Subject</th>
@@ -706,6 +726,7 @@ function renderMarksheetHtml(schoolName, schoolAddr, exam, year, st, logoUrl, fa
           `).join("")}
         </tbody>
       </table>
+
       <div class="ms-summary-row">
         <div><strong>Total:</strong> ${escapeHtml(st.total ?? 0)}/${escapeHtml(st.full ?? 0)}</div>
         <div><strong>Percentage:</strong> ${escapeHtml(st.percentage || "0.00")}%</div>
@@ -713,11 +734,12 @@ function renderMarksheetHtml(schoolName, schoolAddr, exam, year, st, logoUrl, fa
         <div><strong>Grade:</strong> ${escapeHtml(st.grade || "-")}</div>
         <div><strong>Final Result:</strong> <strong>${escapeHtml(st.result || "")}</strong></div>
       </div>
+
       <div class="ms-sign-row">
         <span>Class Teacher</span>
         <span>Head Teacher</span>
       </div>
-      <div class="muted" style="text-align:center;font-size:11px;margin-top:8px;">This is a computer-generated marksheet. Verify with the school authority.</div>
+      <div class="muted" style="text-align:center;font-size:10.5px;margin-top:6px;">This is a computer-generated marksheet. Verify with the school authority.</div>
     </div>
   `;
 }
@@ -726,21 +748,21 @@ function renderTabulationHtml(data) {
   const subjects = Array.isArray(data.subjects) ? data.subjects : [];
   const students = Array.isArray(data.students) ? data.students : [];
   return `
-    <div class="marksheet-box">
-      <div class="marksheet-head">
-        <h4 style="margin:0;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</h4>
+    <div class="marksheet-box a4-tabulation-sheet">
+      <div class="marksheet-head" style="text-align:center;border-bottom:none;padding-bottom:4px;">
+        <h2 style="margin:0;font-size:20px;font-weight:800;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</h2>
         <div class="muted">${escapeHtml(data.school?.address || "Juniadaha, Bheramara, Kushtia")}</div>
-        <div style="margin-top:4px;font-weight:700;">TABULATION SHEET</div>
-        <div class="muted">${escapeHtml(data.exam)} - ${escapeHtml(data.year)} | Class: ${escapeHtml(data.className)} | Section: ${escapeHtml(data.section || "All")} | Group: ${escapeHtml(data.groupName || "All")}</div>
+        <div style="margin-top:4px;font-weight:800;font-size:14px;">TABULATION SHEET</div>
+        <div class="muted" style="font-size:12px;">${escapeHtml(data.exam)} - ${escapeHtml(data.year)} | Class: ${escapeHtml(data.className)} | Section: ${escapeHtml(data.section || "All")} | Group: ${escapeHtml(data.groupName || "All")}</div>
       </div>
       <div class="table-wrap">
-        <table class="data-table tab-sheet-table">
+        <table class="data-table tab-sheet-table pdf-tab-table">
           <thead>
             <tr>
               <th>Merit</th>
               <th>Roll</th>
               <th>Student Name</th>
-              ${subjects.map(sub => `<th>${escapeHtml(sub.name)} (${escapeHtml(sub.full || "")})</th>`).join("")}
+              ${subjects.map(sub => `<th>${escapeHtml(sub.name)}<br/>(${escapeHtml(sub.full || "")})</th>`).join("")}
               <th>Total</th>
               <th>GPA</th>
               <th>Grade</th>
@@ -753,20 +775,18 @@ function renderTabulationHtml(data) {
               (st.subjects || []).forEach(s => { byCode[s.code] = s; });
               return `
                 <tr>
-                  <td>${escapeHtml(st.merit || "")}</td>
-                  <td>${escapeHtml(st.roll || "")}</td>
+                  <td style="text-align:center;">${escapeHtml(st.merit || "")}</td>
+                  <td style="text-align:center;">${escapeHtml(st.roll || "")}</td>
                   <td><strong>${escapeHtml(st.name || "")}</strong></td>
                   ${subjects.map(sub => {
                     const item = byCode[sub.code];
                     if (!item || item.selected === false) return `<td></td>`;
-                    const markText = item.total ?? 0;
-                    const grdText = item.grade ? ` (${item.grade})` : "";
-                    return `<td>${escapeHtml(markText)}${escapeHtml(grdText)}</td>`;
+                    return `<td style="text-align:center;">${escapeHtml(item.total ?? 0)}${item.grade ? `<br/>(${escapeHtml(item.grade)})` : ""}</td>`;
                   }).join("")}
-                  <td><strong>${escapeHtml(st.total ?? 0)}</strong></td>
-                  <td>${escapeHtml(st.gpa || "0.00")}</td>
-                  <td>${escapeHtml(st.grade || "-")}</td>
-                  <td><strong>${escapeHtml(st.result || "")}</strong></td>
+                  <td style="text-align:center;"><strong>${escapeHtml(st.total ?? 0)}</strong></td>
+                  <td style="text-align:center;">${escapeHtml(st.gpa || "0.00")}</td>
+                  <td style="text-align:center;">${escapeHtml(st.grade || "-")}</td>
+                  <td style="text-align:center;"><strong>${escapeHtml(st.result || "")}</strong></td>
                 </tr>
               `;
             }).join("")}
@@ -781,7 +801,7 @@ document.getElementById("previewTabulationBtn")?.addEventListener("click", async
   const msgEl = document.getElementById("adminSheetsMsg");
   const area = document.getElementById("printableMarksheetsArea");
   msgEl.className = "form-msg";
-  msgEl.textContent = "Tabulation Sheet লোড হচ্ছে...";
+  msgEl.textContent = "Tabulation Sheet Loading...";
   const data = await callAdminApi("get_tabulation_bundle", {
     exam: document.getElementById("sheetExamSelect").value,
     year: document.getElementById("sheetYearInput").value,
@@ -835,7 +855,7 @@ document.getElementById("previewSingleMarksheetBtn")?.addEventListener("click", 
     msgEl.textContent = "একক মার্কশিটের জন্য রোল নম্বর বা Student ID লিখুন।";
     return;
   }
-  msgEl.textContent = "মার্কশিট লোড হচ্ছে...";
+  msgEl.textContent = "মার্কশিট Loading...";
   const data = await callAdminApi("get_tabulation_bundle", {
     exam: document.getElementById("sheetExamSelect").value,
     year: document.getElementById("sheetYearInput").value,
@@ -851,14 +871,14 @@ document.getElementById("previewSingleMarksheetBtn")?.addEventListener("click", 
     return;
   }
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = "একক মার্কশিট প্রস্তুত। প্রিন্ট করতে Ctrl+P চাপুন।";
+  msgEl.textContent = "Single marksheet ready. Press Ctrl+P to print.";
   area.innerHTML = renderMarksheetHtml(data.school?.name, data.school?.address, data.exam, data.year, data.singleStudent, data.school?.logoUrl, data.className, data.section);
 });
 
 document.getElementById("previewAllMarksheetsBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminSheetsMsg");
   const area = document.getElementById("printableMarksheetsArea");
-  msgEl.textContent = "সকল মার্কশিট লোড হচ্ছে...";
+  msgEl.textContent = "সকল মার্কশিট Loading...";
   const data = await callAdminApi("get_tabulation_bundle", {
     exam: document.getElementById("sheetExamSelect").value,
     year: document.getElementById("sheetYearInput").value,
@@ -952,7 +972,7 @@ document.getElementById("printAaBtn")?.addEventListener("click", () => window.pr
 document.getElementById("loadDailyAttBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminDailyAttMsg");
   const wrap = document.getElementById("dailyAttTableWrap");
-  msgEl.textContent = "হাজিরা তালিকা লোড হচ্ছে...";
+  msgEl.textContent = "হাজিরা তালিকা Loading...";
   const data = await callAdminApi("get_daily_attendance", {
     date: document.getElementById("dailyAttDate").value,
     className: document.getElementById("dailyAttClass").value,
@@ -1031,23 +1051,22 @@ document.getElementById("studentPhotoForm")?.addEventListener("submit", async (e
 document.getElementById("genIdCardsBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("idCardMsg");
   const area = document.getElementById("idCardsPreviewArea");
-  msgEl.textContent = "ID Card তৈরি হচ্ছে...";
+  msgEl.textContent = "Generating ID Cards...";
   const qVal = document.getElementById("idCardQuery").value.trim();
   const data = await callAdminApi("get_id_cards", {
     className: document.getElementById("idCardClass").value,
     section: document.getElementById("idCardSection").value.trim(),
     groupName: document.getElementById("idCardGroup").value.trim(),
-    roll: qVal,
-    studentId: qVal
+    query: qVal
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "ID Card তৈরি করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "Failed to generate ID Cards.";
     return;
   }
   const cards = data.students || [];
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${cards.length} টি Student ID Card প্রস্তুত।`;
+  msgEl.textContent = `${cards.length} Student ID Cards ready.`;
   area.innerHTML = cards.map(c => `
     <div class="id-card">
       <div class="id-card-top">
@@ -1076,7 +1095,7 @@ document.getElementById("printIdCardsBtn")?.addEventListener("click", () => wind
 document.getElementById("genSeatCardBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminAaMsg");
   const area = document.getElementById("printableAaArea");
-  msgEl.textContent = "Seat Card তৈরি হচ্ছে...";
+  msgEl.textContent = "Generating Seat Cards...";
   const data = await callAdminApi("get_admit_cards", {
     exam: document.getElementById("aaExamSelect").value,
     year: document.getElementById("aaYearInput").value,
@@ -1088,12 +1107,12 @@ document.getElementById("genSeatCardBtn")?.addEventListener("click", async () =>
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "Seat Card তৈরি করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "Failed to generate Seat Cards.";
     return;
   }
   const cards = data.students || [];
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${cards.length} টি Seat Card প্রস্তুত। A4 পেজে প্রিন্ট করতে Print বাটনে ক্লিক করুন।`;
+  msgEl.textContent = `${cards.length} Seat Cards ready. Click Print to print on A4 paper.`;
   area.innerHTML = `
     <div class="seat-card-grid">
       ${cards.map(st => `
@@ -1152,7 +1171,7 @@ document.getElementById("viewNumberSheetBtn")?.addEventListener("click", async (
     className: document.getElementById("sheetClassSelect").value,
     section: document.getElementById("sheetSectionInput").value,
     groupName: document.getElementById("sheetGroupSelect").value,
-    subjectCode: document.getElementById("marksSubjectCodeInput")?.value?.trim() || ""
+    subjectCode: (document.getElementById("sheetSubjectFilterInput")?.value?.trim() || document.getElementById("marksSubjectCodeInput")?.value?.trim() || "")
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
@@ -1209,7 +1228,7 @@ document.getElementById("downloadNumberSheetCsvBtn")?.addEventListener("click", 
     className: document.getElementById("sheetClassSelect").value,
     section: document.getElementById("sheetSectionInput").value,
     groupName: document.getElementById("sheetGroupSelect").value,
-    subjectCode: document.getElementById("marksSubjectCodeInput")?.value?.trim() || ""
+    subjectCode: (document.getElementById("sheetSubjectFilterInput")?.value?.trim() || document.getElementById("marksSubjectCodeInput")?.value?.trim() || "")
   });
   if (!data || !data.ok || !data.csv) {
     msgEl.className = "form-msg msg-err";

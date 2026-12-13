@@ -850,3 +850,116 @@ input, select, textarea {
     gap: 10px !important;
   }
 }
+
+
+.bordered-marksheet {
+  border: 2px solid #0f172a !important;
+  border-radius: 4px !important;
+  padding: 12mm !important;
+  background: #ffffff !important;
+}
+
+.gpa-scale-table {
+  border-collapse: collapse;
+  font-size: 9.5px;
+  line-height: 1.15;
+  flex-shrink: 0;
+  background: #fff;
+}
+
+.gpa-scale-table th,
+.gpa-scale-table td {
+  border: 1px solid #334155;
+  padding: 2px 5px;
+  text-align: center;
+}
+
+.gpa-scale-table th {
+  background: #f1f5f9;
+  font-weight: 700;
+}
+
+.ms-student-info-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+
+.ms-meta-flex {
+  flex: 1;
+  margin: 0 !important;
+}
+
+.ms-photo-side {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ms-marks-table th,
+.ms-marks-table td {
+  border: 1px solid #475569 !important;
+  padding: 5px 7px !important;
+}
+
+.pdf-tab-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.pdf-tab-table th,
+.pdf-tab-table td {
+  border: 1px solid #1e293b !important;
+  padding: 4px 5px !important;
+  vertical-align: middle;
+}
+
+.pdf-tab-table th {
+  background: #f8fafc !important;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 7mm;
+  }
+  body {
+    background: #fff !important;
+  }
+  .topbar, .hero, .nav, .section-head, form, .admin-tabs, .admin-topbar, .btn, .form-msg, .divider {
+    display: none !important;
+  }
+  .bordered-marksheet {
+    border: 2px solid #0f172a !important;
+    padding: 9mm !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    page-break-after: always;
+    break-after: page;
+  }
+  .a4-tabulation-sheet {
+    max-width: 100% !important;
+    width: 100% !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+  .pdf-tab-table {
+    font-size: 9.5px !important;
+  }
+  .pdf-tab-table th,
+  .pdf-tab-table td {
+    padding: 3px 4px !important;
+  }
+  .id-card-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+}
