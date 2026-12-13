@@ -615,12 +615,24 @@
             <label>বিভাগ <input type="text" id="idCardGroup" placeholder="সকল বা Science/General" /></label>
             <label>রোল বা Student ID <input type="text" id="idCardQuery" placeholder="নির্দিষ্ট রোল বা ID" /></label>
             <div class="full admin-actions-inline">
-              <button type="button" id="genIdCardsBtn" class="btn btn-primary">Generate ID Cards</button>
-              <button type="button" id="printIdCardsBtn" class="btn btn-outline">Print ID Cards</button>
+              <button type="button" id="genIdCardsBtn" class="btn btn-primary">Generate Student ID Cards</button>
+              <button type="button" id="printIdCardsBtn" class="btn btn-outline">Print ID Cards (A4)</button>
             </div>
           </div>
           <p id="idCardMsg" class="form-msg"></p>
-          <div id="idCardsPreviewArea" class="id-card-grid" style="margin-top:14px;"></div>
+          <div id="idCardsPreviewArea" class="modern-id-grid" style="margin-top:14px;"></div>
+
+          <hr class="divider" />
+          <h4>Teacher ID Card (Name, Index No, Designation, Mobile No)</h4>
+          <div class="form-grid">
+            <label class="full">Search Teacher by Name / Index No / Mobile <input type="text" id="teacherIdQuery" placeholder="Leave blank for all teachers, or enter Name / Index / Mobile" /></label>
+            <div class="full admin-actions-inline">
+              <button type="button" id="genTeacherIdCardsBtn" class="btn btn-primary">Generate Teacher ID Cards</button>
+              <button type="button" id="printTeacherIdCardsBtn" class="btn btn-outline">Print Teacher ID Cards (A4)</button>
+            </div>
+          </div>
+          <p id="teacherIdCardMsg" class="form-msg"></p>
+          <div id="teacherIdCardsPreviewArea" class="modern-id-grid" style="margin-top:14px;"></div>
         </div>
 
         <!-- 4. People & Gallery Tab -->

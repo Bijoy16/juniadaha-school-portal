@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxQqPZb_nmMC5bRhNqpy15mVnALwlPOJws0Q0mM4sX26b4tWwYaSTbKuFnV2V7KyeJe/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyIX5uXez0mKnivLqyNYDCjswH6WLTBnYeajeJMsVsymPH3yWVueYMNK6GiBAPYfThN/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -899,7 +899,8 @@ document.getElementById("previewAllMarksheetsBtn")?.addEventListener("click", as
 document.getElementById("genAdmitCardBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminAaMsg");
   const area = document.getElementById("printableAaArea");
-  msgEl.textContent = "Admit Card তৈরি হচ্ছে...";
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Generating Admit Card & Exam Routine...";
   const data = await callAdminApi("get_admit_cards", {
     exam: document.getElementById("aaExamSelect").value,
     year: document.getElementById("aaYearInput").value,
@@ -911,20 +912,59 @@ document.getElementById("genAdmitCardBtn")?.addEventListener("click", async () =
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "Admit Card তৈরি করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "Failed to generate Admit Card.";
     return;
   }
+  const students = data.students || [];
+  const routine = Array.isArray(data.routine) ? data.routine : [];
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${(data.students || []).length} জন শিক্ষার্থীর Admit Card প্রস্তুত।`;
-  area.innerHTML = (data.students || []).map(st => `
-    <div class="admit-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
-        <div>
-          <h4 style="margin:0;">${escapeHtml(data.school || "")} — ADMIT CARD</h4>
-          <div class="muted">${escapeHtml(data.exam)} (${escapeHtml(data.year)}) | Class: ${escapeHtml(st.Class)} | Section: ${escapeHtml(st.Section)}</div>
-          <p style="margin:6px 0 0;"><strong>Name:</strong> ${escapeHtml(st.Name)} | <strong>Roll:</strong> ${escapeHtml(st.Roll)} | <strong>ID:</strong> ${escapeHtml(st.StudentID)}</p>
+  msgEl.textContent = `${students.length} Admit Cards with Exam Routine ready for A4 print.`;
+  area.innerHTML = students.map(st => `
+    <div class="marksheet-box a4-sheet bordered-marksheet admit-routine-sheet">
+      <div class="admit-top-header">
+        ${data.logo ? `<img src="${escapeHtml(data.logo)}" alt="Logo" class="ms-school-logo" onerror="this.style.display='none'" />` : ""}
+        <div style="text-align:center;flex:1;">
+          <h2 style="margin:0;font-size:19px;font-weight:800;">${escapeHtml(data.school || "Juniadaha Secondary School")}</h2>
+          <div class="muted">${escapeHtml(data.address || "Juniadaha, Bheramara, Kushtia")}</div>
+          <div class="admit-badge-title">ADMIT CARD &amp; EXAMINATION ROUTINE</div>
+          <div style="font-size:12.5px;font-weight:600;">${escapeHtml(data.exam)} — ${escapeHtml(data.year)}</div>
         </div>
-        ${st.PhotoURL ? `<img src="${escapeHtml(st.PhotoURL)}" alt="Photo" class="id-card-photo" onerror="this.style.display='none'" />` : ""}
+        ${st.PhotoURL ? `<img src="${escapeHtml(st.PhotoURL)}" alt="Photo" class="ms-student-photo" onerror="this.style.display='none'" />` : `<div class="ms-student-photo-placeholder">PHOTO</div>`}
+      </div>
+      <div class="ms-meta-grid" style="margin-top:8px;">
+        <div><strong>Student Name:</strong> ${escapeHtml(st.Name || "")}</div>
+        <div><strong>Roll No:</strong> ${escapeHtml(st.Roll || "")}</div>
+        <div><strong>Father Name:</strong> ${escapeHtml(st.FatherName || "")}</div>
+        <div><strong>Student ID:</strong> ${escapeHtml(st.StudentID || "")}</div>
+        <div><strong>Mother Name:</strong> ${escapeHtml(st.MotherName || "")}</div>
+        <div><strong>Class / Sec:</strong> ${escapeHtml(st.Class || "")} (${escapeHtml(st.Section || "")})</div>
+        <div><strong>Group:</strong> ${escapeHtml(st.Group || "")}</div>
+        <div><strong>Regi No:</strong> ${escapeHtml(st.RegistrationNo || "")}</div>
+      </div>
+      <div style="margin-top:10px;font-weight:700;font-size:13px;">EXAMINATION ROUTINE</div>
+      <table class="data-table pdf-tab-table" style="margin-top:4px;">
+        <thead>
+          <tr>
+            <th>Exam Date</th>
+            <th>Subject Code</th>
+            <th>Subject Name</th>
+            <th>Time / Room</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${routine.length ? routine.map(r => `
+            <tr>
+              <td>${escapeHtml(r.Date || r.date || "")}</td>
+              <td>${escapeHtml(r.SubjectCode || r.subjectCode || "")}</td>
+              <td>${escapeHtml(r.SubjectName || r.subjectName || "")}</td>
+              <td>${escapeHtml([r.Time || r.time || "", r.Room || r.room || ""].filter(Boolean).join(" / "))}</td>
+            </tr>
+          `).join("") : `<tr><td colspan="4" style="text-align:center;">Routine schedule will be updated in ExamRoutine sheet.</td></tr>`}
+        </tbody>
+      </table>
+      <div class="ms-sign-row" style="margin-top:26px;">
+        <span>Examinee Signature</span>
+        <span>Head Teacher Signature</span>
       </div>
     </div>
   `).join("");
@@ -933,7 +973,8 @@ document.getElementById("genAdmitCardBtn")?.addEventListener("click", async () =
 document.getElementById("genExamAttBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminAaMsg");
   const area = document.getElementById("printableAaArea");
-  msgEl.textContent = "Exam Attendance Sheet তৈরি হচ্ছে...";
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Generating Exam Attendance Sheet...";
   const data = await callAdminApi("get_exam_attendance", {
     exam: document.getElementById("aaExamSelect").value,
     year: document.getElementById("aaYearInput").value,
@@ -945,24 +986,48 @@ document.getElementById("genExamAttBtn")?.addEventListener("click", async () => 
   });
   if (!data || !data.ok || !data.data) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "Attendance Sheet তৈরি করা যায়নি।";
+    msgEl.textContent = (data && data.error) || "Failed to generate Exam Attendance Sheet.";
     return;
   }
   const d = data.data;
+  const cols = Array.isArray(d.examColumns) ? d.examColumns : [];
+  const sts = Array.isArray(d.students) ? d.students : [];
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = "Exam Attendance Sheet প্রস্তুত।";
+  msgEl.textContent = `Exam Attendance Sheet ready (${sts.length} students, ${cols.length} exam dates/subjects).`;
   area.innerHTML = `
-    <div class="marksheet-box">
-      <h4 style="margin:0 0 6px;">${escapeHtml(d.school || "")} — EXAM ATTENDANCE SHEET</h4>
-      <p class="muted">Exam: ${escapeHtml(d.exam || "")} (${escapeHtml(d.year || "")}) | Class: ${escapeHtml(d.className || "")} | Section: ${escapeHtml(d.section || "")}</p>
-      <table class="data-table">
-        <thead><tr><th>Roll</th><th>Student ID</th><th>Name</th><th>Signature</th></tr></thead>
-        <tbody>
-          ${(d.students || []).map(s => `
-            <tr><td>${escapeHtml(s.Roll)}</td><td>${escapeHtml(s.StudentID)}</td><td>${escapeHtml(s.Name)}</td><td></td></tr>
-          `).join("")}
-        </tbody>
-      </table>
+    <div class="marksheet-box a4-sheet bordered-marksheet">
+      <div class="marksheet-head" style="text-align:center;">
+        <h2 style="margin:0;font-size:19px;font-weight:800;">${escapeHtml(d.school || "Juniadaha Secondary School")}</h2>
+        <div class="muted">${escapeHtml(d.address || "Juniadaha, Bheramara, Kushtia")}</div>
+        <div style="margin-top:4px;font-weight:800;font-size:14px;">EXAMINATION ATTENDANCE SHEET</div>
+        <div style="font-size:12px;">Exam: <strong>${escapeHtml(d.exam || "")} (${escapeHtml(d.year || "")})</strong> | Class: <strong>${escapeHtml(d.className || "")}</strong> | Section: <strong>${escapeHtml(d.section || "")}</strong> | Group: <strong>${escapeHtml(d.groupName || "")}</strong></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table pdf-tab-table">
+          <thead>
+            <tr>
+              <th>Roll</th>
+              <th>ID</th>
+              <th>Student Name</th>
+              ${cols.map(c => `<th>Code: ${escapeHtml(c.subjectCode || "")}<br/><span style="font-weight:500;font-size:10px;">${escapeHtml(c.date || "")}</span></th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            ${sts.map(s => `
+              <tr>
+                <td style="text-align:center;">${escapeHtml(s.Roll || "")}</td>
+                <td style="text-align:center;">${escapeHtml(s.StudentID || "")}</td>
+                <td><strong>${escapeHtml(s.Name || "")}</strong></td>
+                ${cols.map(() => `<td style="height:28px;"></td>`).join("")}
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="ms-sign-row" style="margin-top:24px;">
+        <span>Invigilator Signature</span>
+        <span>Center / Exam Controller</span>
+      </div>
     </div>
   `;
 });
@@ -1051,7 +1116,8 @@ document.getElementById("studentPhotoForm")?.addEventListener("submit", async (e
 document.getElementById("genIdCardsBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("idCardMsg");
   const area = document.getElementById("idCardsPreviewArea");
-  msgEl.textContent = "Generating ID Cards...";
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Generating Student ID Cards...";
   const qVal = document.getElementById("idCardQuery").value.trim();
   const data = await callAdminApi("get_id_cards", {
     className: document.getElementById("idCardClass").value,
@@ -1061,28 +1127,47 @@ document.getElementById("genIdCardsBtn")?.addEventListener("click", async () => 
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
-    msgEl.textContent = (data && data.error) || "Failed to generate ID Cards.";
+    msgEl.textContent = (data && data.error) || "Failed to generate Student ID Cards.";
     return;
   }
   const cards = data.students || [];
+  const schoolName = data.school?.name || "Juniadaha Secondary School";
+  const schoolAddr = data.school?.address || "Juniadaha, Bheramara, Kushtia";
+  const logoUrl = data.school?.logoUrl || "";
+  const sigUrl = data.school?.headTeacherSignature || "";
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `${cards.length} Student ID Cards ready.`;
+  msgEl.textContent = `${cards.length} Student ID Cards ready. Press Print or Ctrl+P for A4 paper.`;
   area.innerHTML = cards.map(c => `
-    <div class="id-card">
-      <div class="id-card-top">
-        ${data.school?.logoUrl ? `<img src="${escapeHtml(data.school.logoUrl)}" alt="Logo" class="id-card-logo" onerror="this.style.display='none'" />` : ""}
-        <div>
-          <div style="font-weight:700;font-size:13px;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</div>
-          <div style="font-size:11px;opacity:.9;">STUDENT ID CARD • EIIN: ${escapeHtml(data.school?.eiin || "117465")}</div>
+    <div class="wave-id-card a4-id-item">
+      <div class="wave-id-top">
+        <div class="wave-id-brand">
+          ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="Logo" class="wave-id-logo" onerror="this.style.display='none'" />` : `<div class="wave-id-logo-circle">JSS</div>`}
+          <div>
+            <div class="wave-id-school">${escapeHtml(schoolName)}</div>
+            <div class="wave-id-tagline">STUDENT IDENTITY CARD • ${escapeHtml(schoolAddr)}</div>
+          </div>
         </div>
       </div>
-      <div class="id-card-body">
-        <img src="${escapeHtml(c.photoUrl || "")}" alt="${escapeHtml(c.name)}" class="id-card-photo" onerror="this.style.display='none'" />
-        <div class="id-card-meta">
-          <div style="font-weight:700;font-size:14px;">${escapeHtml(c.name)}</div>
-          <div>ID: <strong>${escapeHtml(c.studentId)}</strong> | Roll: <strong>${escapeHtml(c.roll)}</strong></div>
-          <div>Class: ${escapeHtml(c.className)} | Sec: ${escapeHtml(c.section)} | Grp: ${escapeHtml(c.group)}</div>
-          ${c.phone ? `<div>Phone: ${escapeHtml(c.phone)}</div>` : ""}
+      <div class="wave-id-photo-wrap">
+        ${c.photoUrl ? `<img src="${escapeHtml(c.photoUrl)}" alt="${escapeHtml(c.name)}" class="wave-id-photo" onerror="this.style.display='none'" />` : `<div class="wave-id-photo-empty">PHOTO</div>`}
+      </div>
+      <div class="wave-id-name">${escapeHtml(c.name || "")}</div>
+      <div class="wave-id-subrole">ID: ${escapeHtml(c.studentId || "")}</div>
+      <div class="wave-id-fields">
+        <div class="wave-row"><span>Father</span><strong>: ${escapeHtml(c.fatherName || "-")}</strong></div>
+        <div class="wave-row"><span>Mother</span><strong>: ${escapeHtml(c.motherName || "-")}</strong></div>
+        <div class="wave-row"><span>Class</span><strong>: ${escapeHtml(c.className || "-")}</strong></div>
+        <div class="wave-row"><span>Section</span><strong>: ${escapeHtml(c.section || "-")}</strong></div>
+        <div class="wave-row"><span>Division</span><strong>: ${escapeHtml(c.group || "-")}</strong></div>
+        <div class="wave-row"><span>Roll No</span><strong>: ${escapeHtml(c.roll || "-")}</strong></div>
+        <div class="wave-row"><span>Regi No</span><strong>: ${escapeHtml(c.registrationNo || "-")}</strong></div>
+        <div class="wave-row"><span>Blood Group</span><strong>: ${escapeHtml(c.bloodGroup || "-")}</strong></div>
+        <div class="wave-row"><span>Mobile</span><strong>: ${escapeHtml(c.phone || "-")}</strong></div>
+      </div>
+      <div class="wave-id-footer">
+        <div class="wave-sig-box">
+          ${sigUrl ? `<img src="${escapeHtml(sigUrl)}" alt="Head Teacher Sign" class="wave-sig-img" onerror="this.style.display='none'" />` : `<div class="wave-sig-space"></div>`}
+          <div class="wave-sig-line">Head Teacher Sign</div>
         </div>
       </div>
     </div>
@@ -1091,6 +1176,58 @@ document.getElementById("genIdCardsBtn")?.addEventListener("click", async () => 
 
 document.getElementById("printIdCardsBtn")?.addEventListener("click", () => window.print());
 
+document.getElementById("genTeacherIdCardsBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("teacherIdCardMsg");
+  const area = document.getElementById("teacherIdCardsPreviewArea");
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Generating Teacher ID Cards...";
+  const qVal = document.getElementById("teacherIdQuery")?.value?.trim() || "";
+  const data = await callAdminApi("get_teacher_id_cards", { query: qVal });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Failed to generate Teacher ID Cards.";
+    return;
+  }
+  const teachers = data.teachers || [];
+  const schoolName = data.school?.name || "Juniadaha Secondary School";
+  const schoolAddr = data.school?.address || "Juniadaha, Bheramara, Kushtia";
+  const logoUrl = data.school?.logoUrl || "";
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `${teachers.length} Teacher ID Cards ready. Press Print or Ctrl+P for A4 paper.`;
+  area.innerHTML = teachers.map(t => `
+    <div class="wave-id-card a4-id-item teacher-theme">
+      <div class="wave-id-top">
+        <div class="wave-id-brand">
+          ${logoUrl ? `<img src="${escapeHtml(logoUrl)}" alt="Logo" class="wave-id-logo" onerror="this.style.display='none'" />` : `<div class="wave-id-logo-circle">JSS</div>`}
+          <div>
+            <div class="wave-id-school">${escapeHtml(schoolName)}</div>
+            <div class="wave-id-tagline">TEACHER IDENTITY CARD • ${escapeHtml(schoolAddr)}</div>
+          </div>
+        </div>
+      </div>
+      <div class="wave-id-photo-wrap">
+        ${t.photoUrl ? `<img src="${escapeHtml(t.photoUrl)}" alt="${escapeHtml(t.name)}" class="wave-id-photo" onerror="this.style.display='none'" />` : `<div class="wave-id-photo-empty">PHOTO</div>`}
+      </div>
+      <div class="wave-id-name">${escapeHtml(t.name || "")}</div>
+      <div class="wave-id-subrole">${escapeHtml(t.designation || "Teacher")}</div>
+      <div class="wave-id-fields">
+        <div class="wave-row"><span>Name</span><strong>: ${escapeHtml(t.name || "-")}</strong></div>
+        <div class="wave-row"><span>Index No</span><strong>: ${escapeHtml(t.indexNo || "-")}</strong></div>
+        <div class="wave-row"><span>Designation</span><strong>: ${escapeHtml(t.designation || "-")}</strong></div>
+        <div class="wave-row"><span>Mobile No</span><strong>: ${escapeHtml(t.mobile || "-")}</strong></div>
+        ${t.subject ? `<div class="wave-row"><span>Subject</span><strong>: ${escapeHtml(t.subject)}</strong></div>` : ""}
+      </div>
+      <div class="wave-id-footer">
+        <div class="wave-sig-box">
+          <div class="wave-sig-space"></div>
+          <div class="wave-sig-line">Principal / Head Teacher</div>
+        </div>
+      </div>
+    </div>
+  `).join("");
+});
+
+document.getElementById("printTeacherIdCardsBtn")?.addEventListener("click", () => window.print());
 
 document.getElementById("genSeatCardBtn")?.addEventListener("click", async () => {
   const msgEl = document.getElementById("adminAaMsg");
@@ -1164,7 +1301,7 @@ document.getElementById("viewNumberSheetBtn")?.addEventListener("click", async (
   const msgEl = document.getElementById("adminSheetsMsg");
   const area = document.getElementById("printableMarksheetsArea");
   msgEl.className = "form-msg";
-  msgEl.textContent = "Loading Number Sheet...";
+  msgEl.textContent = "Generating Teacher Number Sheet...";
   const data = await callAdminApi("get_number_sheet", {
     exam: document.getElementById("sheetExamSelect").value,
     year: document.getElementById("sheetYearInput").value,
@@ -1180,40 +1317,50 @@ document.getElementById("viewNumberSheetBtn")?.addEventListener("click", async (
   }
   const rows = data.students || [];
   msgEl.className = "form-msg msg-ok";
-  msgEl.textContent = `Number Sheet ready (${rows.length} students). Press Ctrl+P to print.`;
+  msgEl.textContent = `Teacher Number Sheet ready (${rows.length} students). Print or press Ctrl+P for A4 paper.`;
   area.innerHTML = `
-    <div class="marksheet-box a4-sheet">
-      <div class="marksheet-head">
-        <h3 style="margin:0;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</h3>
+    <div class="marksheet-box a4-sheet bordered-marksheet">
+      <div class="marksheet-head" style="text-align:center;">
+        <h2 style="margin:0;font-size:19px;font-weight:800;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</h2>
         <div class="muted">${escapeHtml(data.school?.address || "Juniadaha, Bheramara, Kushtia")}</div>
-        <div style="margin-top:4px;font-weight:700;">NUMBER SHEET</div>
-        <div class="muted">${escapeHtml(data.exam)} - ${escapeHtml(data.year)} | Class: ${escapeHtml(data.className)} | Section: ${escapeHtml(data.section)} | Division: ${escapeHtml(data.groupName)}</div>
+        <div style="margin-top:4px;font-weight:800;font-size:14px;">NUMBER SHEET (MARKS SUBMISSION SHEET)</div>
+        <div style="font-size:12px;">Exam: <strong>${escapeHtml(data.exam)} (${escapeHtml(data.year)})</strong> | Class: <strong>${escapeHtml(data.className)}</strong> | Section: <strong>${escapeHtml(data.section)}</strong> | Group: <strong>${escapeHtml(data.groupName)}</strong>${data.subjectCode ? ` | Subject: <strong>${escapeHtml(data.subjectCode)}</strong>` : ""}</div>
       </div>
       <div class="table-wrap">
-        <table class="data-table">
+        <table class="data-table pdf-tab-table">
           <thead>
             <tr>
-              <th>Roll</th><th>Student ID</th><th>Name</th><th>Section</th><th>CQ</th><th>MCQ</th><th>Practical</th><th>Total</th><th>GPA</th><th>Grade</th><th>Result</th>
+              <th>Roll</th>
+              <th>Student ID</th>
+              <th>Student Name</th>
+              <th>Sec</th>
+              <th>CQ</th>
+              <th>MCQ</th>
+              <th>Practical</th>
+              <th>Total Marks</th>
+              <th>Remarks / Sign</th>
             </tr>
           </thead>
           <tbody>
             ${rows.map(r => `
               <tr>
-                <td>${escapeHtml(r.roll)}</td>
-                <td>${escapeHtml(r.studentId)}</td>
+                <td style="text-align:center;">${escapeHtml(r.roll)}</td>
+                <td style="text-align:center;">${escapeHtml(r.studentId)}</td>
                 <td><strong>${escapeHtml(r.name)}</strong></td>
-                <td>${escapeHtml(r.section)}</td>
-                <td>${escapeHtml(r.cq)}</td>
-                <td>${escapeHtml(r.mcq)}</td>
-                <td>${escapeHtml(r.practical)}</td>
-                <td><strong>${escapeHtml(r.total)}</strong></td>
-                <td>${escapeHtml(r.gpa)}</td>
-                <td>${escapeHtml(r.grade)}</td>
-                <td><strong>${escapeHtml(r.result)}</strong></td>
+                <td style="text-align:center;">${escapeHtml(r.section)}</td>
+                <td style="text-align:center;">${r.cq ? escapeHtml(r.cq) : ""}</td>
+                <td style="text-align:center;">${r.mcq ? escapeHtml(r.mcq) : ""}</td>
+                <td style="text-align:center;">${r.practical ? escapeHtml(r.practical) : ""}</td>
+                <td style="text-align:center;"><strong>${r.total ? escapeHtml(r.total) : ""}</strong></td>
+                <td></td>
               </tr>
             `).join("")}
           </tbody>
         </table>
+      </div>
+      <div class="ms-sign-row" style="margin-top:26px;">
+        <span>Subject Teacher Signature &amp; Date</span>
+        <span>Head Teacher Signature</span>
       </div>
     </div>
   `;
