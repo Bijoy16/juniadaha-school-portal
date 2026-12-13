@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwROFRV4ZMSYBv8Z53FhpC6aucaa5TXOlXdOuLgoWuhYCvkrqxDbE4NuctnojbNk44s/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxN7GCjV5ERXIzgJRcwx681vmt9szVKGc2aV7IIY8dwmja_E7KclI9OWqcP1H_ghHgJ/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -1250,10 +1250,10 @@ document.getElementById("genSeatCardBtn")?.addEventListener("click", async () =>
   const cards = data.students || [];
   msgEl.className = "form-msg msg-ok";
   msgEl.textContent = `${cards.length} Seat Cards ready. Click Print to print on A4 paper.`;
-  area.innerHTML = `
+  area.innerHTML = `<div class="seat-cards-grid">` + `
     <div class="seat-card-grid">
       ${cards.map(st => `
-        <div class="seat-card">
+        <div class="seat-card seat-card-item">
           <div class="seat-card-school">${escapeHtml(data.school || "Juniadaha Secondary School")}</div>
           <div class="seat-card-sub">${escapeHtml(data.exam)} (${escapeHtml(data.year)}) • SEAT CARD</div>
           <div class="seat-card-roll">ROLL: ${escapeHtml(st.Roll)}</div>
@@ -1324,7 +1324,7 @@ document.getElementById("viewNumberSheetBtn")?.addEventListener("click", async (
         <h2 style="margin:0;font-size:19px;font-weight:800;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</h2>
         <div class="muted">${escapeHtml(data.school?.address || "Juniadaha, Bheramara, Kushtia")}</div>
         <div style="margin-top:4px;font-weight:800;font-size:14px;">NUMBER SHEET (MARKS SUBMISSION SHEET)</div>
-        <div style="font-size:12px;">Exam: <strong>${escapeHtml(data.exam)} (${escapeHtml(data.year)})</strong> | Class: <strong>${escapeHtml(data.className)}</strong> | Section: <strong>${escapeHtml(data.section)}</strong> | Group: <strong>${escapeHtml(data.groupName)}</strong>${data.subjectCode ? ` | Subject: <strong>${escapeHtml(data.subjectCode)}</strong>` : ""}</div>
+        <div style="font-size:12px;">Exam: <strong>${escapeHtml(data.exam)} (${escapeHtml(data.year)})</strong> | Class: <strong>${escapeHtml(data.className)}</strong> | Section: <strong>${escapeHtml(data.section)}</strong> | Group: <strong>${escapeHtml(data.groupName)}</strong>${data.subjectCode ? ` | Subject Code: <strong>${escapeHtml(data.subjectCode)}</strong>` : ""}</div>
       </div>
       <div class="table-wrap">
         <table class="data-table pdf-tab-table">
@@ -1478,12 +1478,14 @@ document.getElementById("aaNumberSheetBtn")?.addEventListener("click", async () 
   const area = document.getElementById("printableAaArea");
   msgEl.className = "form-msg";
   msgEl.textContent = "Generating Number Sheet in Admit Card section...";
+  const selSub = document.getElementById("aaSubjectSelect")?.value || "";
   const data = await callAdminApi("get_number_sheet", {
     exam: document.getElementById("aaExamSelect").value,
     year: document.getElementById("aaYearInput").value,
     className: document.getElementById("aaClassSelect").value,
     section: document.getElementById("aaSectionInput").value,
-    groupName: document.getElementById("aaGroupSelect").value
+    groupName: document.getElementById("aaGroupSelect").value,
+    subjectCode: selSub
   });
   if (!data || !data.ok) {
     msgEl.className = "form-msg msg-err";
@@ -1719,3 +1721,12 @@ document.getElementById("runClassUpgrade2027Btn")?.addEventListener("click", asy
 });
 
 document.getElementById("printUmAreaBtn")?.addEventListener("click", () => window.print());
+
+
+document.getElementById("umFromClassSelect")?.addEventListener("change", (e) => {
+  const nextCls = String((Number(e.target.value) || 0) + 1);
+  const toEl = document.getElementById("umToClassSelect");
+  if (toEl && ["7", "8", "9", "10"].includes(nextCls)) {
+    toEl.value = nextCls;
+  }
+});

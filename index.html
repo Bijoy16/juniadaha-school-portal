@@ -468,12 +468,25 @@
                 <input type="text" id="aaRollTo" placeholder="To" style="width:50%;" />
               </div>
             </label>
+            <label>Subject Code (Number Sheet)
+              <select id="aaSubjectSelect">
+                <option value="">All Subjects</option>
+                <option value="101">101 - Bangla 1st</option>
+                <option value="102">102 - Bangla 2nd</option>
+                <option value="107">107 - English 1st</option>
+                <option value="108">108 - English 2nd</option>
+                <option value="109">109 - Mathematics</option>
+                <option value="111">111 - Bangladesh &amp; Global Studies</option>
+                <option value="127">127 - General Science</option>
+                <option value="154">154 - ICT</option>
+              </select>
+            </label>
             <div class="full admin-actions-inline">
               <button type="button" id="genAdmitCardBtn" class="btn btn-primary">Exam Admit Card + Routine (A4)</button>
-              <button type="button" id="aaNumberSheetBtn" class="btn btn-primary">Number Sheet (A4)</button>
+              <button type="button" id="aaNumberSheetBtn" class="btn btn-primary">Subject Number Sheet (A4)</button>
               <button type="button" id="genExamAttBtn" class="btn btn-outline">Exam Attendance Sheet</button>
-              <button type="button" id="genSeatCardBtn" class="btn btn-outline">Generate Seat Cards</button>
-              <button type="button" id="printAaBtn" class="btn btn-outline">Print (A4)</button>
+              <button type="button" id="genSeatCardBtn" class="btn btn-outline">Seat Cards (12 per A4)</button>
+              <button type="button" id="printAaBtn" class="btn btn-outline">Download / Print (A4)</button>
             </div>
           </div>
           <p id="adminAaMsg" class="form-msg"></p>
@@ -733,6 +746,9 @@
         <!-- Class Upgrade 2027 & Combined Merit List Tab -->
         <div id="tab-upgrade-merit" class="admin-tab-panel">
           <h4>Class Upgrade 2027 &amp; Combined Merit List</h4>
+          <p class="muted" style="margin-bottom:10px;">
+            <strong>Special Merge Rule (Class 7 → Class 8):</strong> Class 7 (B + C Female) merges into <strong>New Class 8 (B)</strong> and Class 7 (A + C Male) merges into <strong>New Class 8 (A)</strong>.
+          </p>
           <div class="form-grid">
             <label>Exam
               <select id="umExamSelect">

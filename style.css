@@ -1180,3 +1180,36 @@ input, select, textarea {
     break-after: page;
   }
 }
+
+
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+.seat-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6mm;
+}
+
+.seat-card-item {
+  border: 1.5px solid #1e293b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #ffffff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+@media print {
+  .seat-cards-grid {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 5mm !important;
+  }
+  .seat-card-item:nth-child(12n) {
+    page-break-after: always;
+    break-after: page;
+  }
+}
