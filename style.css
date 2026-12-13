@@ -1213,3 +1213,297 @@ input, select, textarea {
     break-after: page;
   }
 }
+
+
+/* v21 Academic Portal Theme Enhancement */
+:root {
+  --portal-navy: #0f294a;
+  --portal-navy-2: #193b6b;
+  --portal-gold: #c89d28;
+  --portal-teal: #0e7490;
+  --portal-bg: #f4f7fb;
+  --portal-surface: #ffffff;
+  --portal-border: #dce4ef;
+  --portal-text: #102033;
+  --portal-muted: #52657a;
+}
+
+body {
+  background: var(--portal-bg);
+  color: var(--portal-text);
+  font-family: "Segoe UI", Roboto, "Noto Sans Bengali", Arial, sans-serif;
+}
+
+.topbar {
+  background: linear-gradient(90deg, var(--portal-navy) 0%, var(--portal-navy-2) 100%);
+  border-bottom: 3px solid var(--portal-gold);
+}
+
+.brand-badge {
+  background: var(--portal-gold);
+  color: #0b192c;
+  font-weight: 800;
+}
+
+.nav a {
+  color: #e6eef8;
+  font-weight: 600;
+}
+
+.nav a:hover {
+  color: #fde68a;
+}
+
+.nav-admin-link {
+  background: rgba(200, 157, 40, 0.18);
+  border: 1px solid rgba(253, 230, 138, 0.5);
+  border-radius: 6px;
+  padding: 6px 12px !important;
+}
+
+.hero {
+  background: radial-gradient(circle at top right, #1e4b85 0%, var(--portal-navy) 65%);
+  color: #ffffff;
+  border-bottom: 4px solid var(--portal-gold);
+}
+
+.hero .pill {
+  background: rgba(253, 230, 138, 0.16);
+  color: #fde68a;
+  border: 1px solid rgba(253, 230, 138, 0.4);
+}
+
+.info-card {
+  background: rgba(255, 255, 255, 0.97);
+  color: var(--portal-text);
+  border-top: 4px solid var(--portal-gold);
+  border-radius: 10px;
+  box-shadow: 0 10px 25px rgba(10, 25, 47, 0.16);
+}
+
+.card,
+.section.card {
+  background: var(--portal-surface);
+  border: 1px solid var(--portal-border);
+  border-top: 3px solid var(--portal-navy-2);
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(15, 41, 74, 0.05);
+}
+
+.btn-primary {
+  background: var(--portal-navy-2);
+  border-color: var(--portal-navy-2);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--portal-navy);
+}
+
+.admin-tab.active {
+  background: var(--portal-navy-2);
+  color: #ffffff;
+  border-color: var(--portal-navy-2);
+}
+
+.footer {
+  background: var(--portal-navy);
+  color: #dbe7f5;
+  border-top: 3px solid var(--portal-gold);
+}
+
+
+/* v22 Portal Visual Design (Inspired by Attached School Portal Screens) */
+:root {
+  --v22-navy-dark: #091326;
+  --v22-royal: #0c4da2;
+  --v22-royal-2: #1565c0;
+  --v22-gold: #f5b700;
+  --v22-sky: #0ea5e9;
+  --v22-bg: #f8fafc;
+  --v22-card: #ffffff;
+  --v22-border: #e2e8f0;
+  --v22-ink: #0f172a;
+  --v22-muted: #64748b;
+}
+
+body {
+  background: var(--v22-bg);
+  color: var(--v22-ink);
+}
+
+/* Header & Navigation */
+.topbar {
+  background: #ffffff;
+  color: var(--v22-ink);
+  border-bottom: 2px solid var(--v22-royal);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.topbar-inner {
+  padding-top: 12px;
+  padding-bottom: 12px;
+}
+
+.brand h1 {
+  color: var(--v22-navy-dark);
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.brand p {
+  color: var(--v22-muted);
+}
+
+.brand-badge {
+  background: var(--v22-gold);
+  color: var(--v22-navy-dark);
+  font-weight: 800;
+  border-radius: 999px;
+}
+
+.nav {
+  background: var(--v22-royal);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+
+.nav a {
+  color: #ffffff;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.nav a:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.nav-admin-link {
+  background: var(--v22-gold) !important;
+  color: var(--v22-navy-dark) !important;
+  border: none !important;
+  font-weight: 800 !important;
+}
+
+/* Hero Section */
+.hero {
+  position: relative;
+  background: linear-gradient(135deg, rgba(9, 19, 38, 0.86) 0%, rgba(12, 77, 162, 0.82) 100%);
+  color: #ffffff;
+  border-bottom: 4px solid var(--v22-gold);
+  padding: 46px 0;
+}
+
+.hero h2 {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.hero .btn-primary {
+  background: #ffffff;
+  color: var(--v22-navy-dark);
+  border-color: #ffffff;
+  font-weight: 700;
+}
+
+.hero .btn-primary:hover {
+  background: #fde68a;
+  border-color: #fde68a;
+}
+
+.info-card {
+  background: #ffffff;
+  color: var(--v22-ink);
+  border-radius: 12px;
+  border-top: 4px solid var(--v22-royal);
+  box-shadow: 0 12px 28px rgba(9, 19, 38, 0.18);
+}
+
+/* Section Cards & Notices */
+.section.card,
+.card {
+  background: var(--v22-card);
+  border: 1px solid var(--v22-border);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+}
+
+.notice-list > *,
+.notice-item {
+  border-left: 4px solid var(--v22-royal) !important;
+  background: #ffffff;
+  border-radius: 8px;
+}
+
+/* Teacher Circular Avatars & Gallery Grid */
+.teacher-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 18px;
+}
+
+.teacher-grid img {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  border: 3px solid var(--v22-royal-2);
+  margin: 0 auto 8px auto;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.gallery-grid img {
+  width: 100%;
+  height: 155px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid var(--v22-border);
+}
+
+/* Dark Indigo/Midnight Gradient Result Lookup Styling */
+#result.section.card {
+  background: linear-gradient(135deg, #071126 0%, #161846 55%, #1e1b4b 100%);
+  color: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-top: 4px solid #38bdf8;
+}
+
+#result.section.card h2,
+#result.section.card label {
+  color: #f8fafc;
+}
+
+#result.section.card .muted {
+  color: #cbd5e1;
+}
+
+#result.section.card input,
+#result.section.card select {
+  background: rgba(15, 23, 42, 0.72);
+  color: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+  border-radius: 8px;
+}
+
+#result.section.card .btn-primary {
+  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 55%, #a855f7 100%);
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Dark Multi-Column Footer */
+.footer {
+  background: var(--v22-navy-dark);
+  color: #cbd5e1;
+  border-top: 4px solid var(--v22-royal);
+}
