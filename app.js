@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxYcywBI3GEaehnB5T7rV8Bs4zka58MfUw7h4cI4shineVRXtmo9udCVMfiWDxAGGP_/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwhUmoEhq6QwS05N_2o-RBvQbltZc1oBw2WUWnH6Kqo5QdJWHFhkSEqLhMWKmPtQb8/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -253,6 +253,34 @@ document.getElementById("resultForm").addEventListener("submit", async (e) => {
           <div class="result-stat"><span>মোট নম্বর</span><strong>${escapeHtml(r.total === 0 || r.total ? r.total : 0)}</strong></div>
           <div class="result-stat"><span>মেরিট</span><strong>${escapeHtml(r.merit || "-")}</strong></div>
         </div>
+        ${Array.isArray(r.marksheetSubjects) && r.marksheetSubjects.length ? `
+          <div class="table-wrap" style="margin-top:14px;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>বিষয়</th>
+                  <th>CQ</th>
+                  <th>MCQ</th>
+                  <th>Practical</th>
+                  <th>Total</th>
+                  <th>Grade</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${r.marksheetSubjects.map(sub => `
+                  <tr>
+                    <td>${escapeHtml(sub.name || "")}</td>
+                    <td>${escapeHtml(sub.cq ?? 0)}</td>
+                    <td>${escapeHtml(sub.mcq ?? 0)}</td>
+                    <td>${escapeHtml(sub.practical ?? 0)}</td>
+                    <td><strong>${escapeHtml(sub.total ?? 0)}</strong></td>
+                    <td>${escapeHtml(sub.grade || "-")}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        ` : ""}
       </div>
     `;
   } catch (err) {
@@ -618,3 +646,306 @@ document.getElementById("loadMessagesBtn")?.addEventListener("click", async () =
     </table>
   `;
 });
+
+
+function renderMarksheetHtml(schoolName, schoolAddr, exam, year, st) {
+  const subs = Array.isArray(st.marksheetSubjects) ? st.marksheetSubjects : [];
+  return `
+    <div class="marksheet-box">
+      <div class="marksheet-head">
+        <h4 style="margin:0;">${escapeHtml(schoolName || "Juniadaha Secondary School")}</h4>
+        <div class="muted">${escapeHtml(schoolAddr || "")} • ${escapeHtml(exam)} (${escapeHtml(year)})</div>
+      </div>
+      <p><strong>নাম:</strong> ${escapeHtml(st.name || "")} | <strong>রোল:</strong> ${escapeHtml(st.roll || "")} | <strong>ID:</strong> ${escapeHtml(st.studentId || "")} | <strong>বিভাগ:</strong> ${escapeHtml(st.group || "")}</p>
+      <table class="data-table">
+        <thead><tr><th>Subject</th><th>CQ</th><th>MCQ</th><th>Practical</th><th>Total</th><th>Grade</th></tr></thead>
+        <tbody>
+          ${subs.map(s => `
+            <tr>
+              <td>${escapeHtml(s.name || "")}</td>
+              <td>${escapeHtml(s.cq ?? 0)}</td>
+              <td>${escapeHtml(s.mcq ?? 0)}</td>
+              <td>${escapeHtml(s.practical ?? 0)}</td>
+              <td><strong>${escapeHtml(s.total ?? 0)}</strong></td>
+              <td>${escapeHtml(s.grade || "-")}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+      <p style="margin-top:10px;"><strong>Result:</strong> ${escapeHtml(st.result || "")} | <strong>GPA:</strong> ${escapeHtml(st.gpa || "0.00")} | <strong>Grade:</strong> ${escapeHtml(st.grade || "")} | <strong>Total:</strong> ${escapeHtml(st.total ?? 0)} | <strong>Merit:</strong> ${escapeHtml(st.merit || "-")}</p>
+    </div>
+  `;
+}
+
+document.getElementById("downloadTabulationCsvBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminSheetsMsg");
+  msgEl.className = "form-msg";
+  msgEl.textContent = "Tabulation Sheet তৈরি হচ্ছে...";
+  const data = await callAdminApi("get_tabulation_bundle", {
+    exam: document.getElementById("sheetExamSelect").value,
+    year: document.getElementById("sheetYearInput").value,
+    className: document.getElementById("sheetClassSelect").value,
+    section: document.getElementById("sheetSectionInput").value.trim(),
+    groupName: document.getElementById("sheetGroupSelect").value.trim()
+  });
+  if (!data || !data.ok || !data.csv) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "CSV তৈরি করা যায়নি।";
+    return;
+  }
+  const blob = new Blob(["\uFEFF" + data.csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Tabulation_Class_${data.className}_${data.year}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = "Tabulation Sheet CSV ডাউনলোড হয়েছে।";
+});
+
+document.getElementById("previewSingleMarksheetBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminSheetsMsg");
+  const area = document.getElementById("printableMarksheetsArea");
+  const queryVal = document.getElementById("sheetSingleRollInput").value.trim();
+  if (!queryVal) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = "একক মার্কশিটের জন্য রোল নম্বর বা Student ID লিখুন।";
+    return;
+  }
+  msgEl.textContent = "মার্কশিট লোড হচ্ছে...";
+  const data = await callAdminApi("get_tabulation_bundle", {
+    exam: document.getElementById("sheetExamSelect").value,
+    year: document.getElementById("sheetYearInput").value,
+    className: document.getElementById("sheetClassSelect").value,
+    section: document.getElementById("sheetSectionInput").value.trim(),
+    groupName: document.getElementById("sheetGroupSelect").value.trim(),
+    roll: queryVal,
+    studentId: queryVal
+  });
+  if (!data || !data.ok || !data.singleStudent) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "এই রোল/ID-এর মার্কশিট পাওয়া যায়নি।";
+    return;
+  }
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = "একক মার্কশিট প্রস্তুত। প্রিন্ট করতে Ctrl+P চাপুন।";
+  area.innerHTML = renderMarksheetHtml(data.school?.name, data.school?.address, data.exam, data.year, data.singleStudent);
+});
+
+document.getElementById("previewAllMarksheetsBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminSheetsMsg");
+  const area = document.getElementById("printableMarksheetsArea");
+  msgEl.textContent = "সকল মার্কশিট লোড হচ্ছে...";
+  const data = await callAdminApi("get_tabulation_bundle", {
+    exam: document.getElementById("sheetExamSelect").value,
+    year: document.getElementById("sheetYearInput").value,
+    className: document.getElementById("sheetClassSelect").value,
+    section: document.getElementById("sheetSectionInput").value.trim(),
+    groupName: document.getElementById("sheetGroupSelect").value.trim()
+  });
+  if (!data || !data.ok || !(data.students || []).length) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "কোনো মার্কশিট পাওয়া যায়নি।";
+    return;
+  }
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `${data.students.length} জনের মার্কশিট প্রস্তুত। প্রিন্ট বা PDF সেভ করতে Ctrl+P চাপুন।`;
+  area.innerHTML = data.students.map(st => renderMarksheetHtml(data.school?.name, data.school?.address, data.exam, data.year, st)).join("");
+});
+
+document.getElementById("genAdmitCardBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminAaMsg");
+  const area = document.getElementById("printableAaArea");
+  msgEl.textContent = "Admit Card তৈরি হচ্ছে...";
+  const data = await callAdminApi("get_admit_cards", {
+    exam: document.getElementById("aaExamSelect").value,
+    year: document.getElementById("aaYearInput").value,
+    className: document.getElementById("aaClassSelect").value,
+    section: document.getElementById("aaSectionInput").value.trim() || "A",
+    groupName: document.getElementById("aaGroupSelect").value.trim(),
+    rollFrom: document.getElementById("aaRollFrom").value.trim(),
+    rollTo: document.getElementById("aaRollTo").value.trim()
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Admit Card তৈরি করা যায়নি।";
+    return;
+  }
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `${(data.students || []).length} জন শিক্ষার্থীর Admit Card প্রস্তুত।`;
+  area.innerHTML = (data.students || []).map(st => `
+    <div class="admit-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <h4 style="margin:0;">${escapeHtml(data.school || "")} — ADMIT CARD</h4>
+          <div class="muted">${escapeHtml(data.exam)} (${escapeHtml(data.year)}) | Class: ${escapeHtml(st.Class)} | Section: ${escapeHtml(st.Section)}</div>
+          <p style="margin:6px 0 0;"><strong>Name:</strong> ${escapeHtml(st.Name)} | <strong>Roll:</strong> ${escapeHtml(st.Roll)} | <strong>ID:</strong> ${escapeHtml(st.StudentID)}</p>
+        </div>
+        ${st.PhotoURL ? `<img src="${escapeHtml(st.PhotoURL)}" alt="Photo" class="id-card-photo" onerror="this.style.display='none'" />` : ""}
+      </div>
+    </div>
+  `).join("");
+});
+
+document.getElementById("genExamAttBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminAaMsg");
+  const area = document.getElementById("printableAaArea");
+  msgEl.textContent = "Exam Attendance Sheet তৈরি হচ্ছে...";
+  const data = await callAdminApi("get_exam_attendance", {
+    exam: document.getElementById("aaExamSelect").value,
+    year: document.getElementById("aaYearInput").value,
+    className: document.getElementById("aaClassSelect").value,
+    section: document.getElementById("aaSectionInput").value.trim() || "A",
+    groupName: document.getElementById("aaGroupSelect").value.trim(),
+    rollFrom: document.getElementById("aaRollFrom").value.trim(),
+    rollTo: document.getElementById("aaRollTo").value.trim()
+  });
+  if (!data || !data.ok || !data.data) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "Attendance Sheet তৈরি করা যায়নি।";
+    return;
+  }
+  const d = data.data;
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = "Exam Attendance Sheet প্রস্তুত।";
+  area.innerHTML = `
+    <div class="marksheet-box">
+      <h4 style="margin:0 0 6px;">${escapeHtml(d.school || "")} — EXAM ATTENDANCE SHEET</h4>
+      <p class="muted">Exam: ${escapeHtml(d.exam || "")} (${escapeHtml(d.year || "")}) | Class: ${escapeHtml(d.className || "")} | Section: ${escapeHtml(d.section || "")}</p>
+      <table class="data-table">
+        <thead><tr><th>Roll</th><th>Student ID</th><th>Name</th><th>Signature</th></tr></thead>
+        <tbody>
+          ${(d.students || []).map(s => `
+            <tr><td>${escapeHtml(s.Roll)}</td><td>${escapeHtml(s.StudentID)}</td><td>${escapeHtml(s.Name)}</td><td></td></tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+});
+
+document.getElementById("printAaBtn")?.addEventListener("click", () => window.print());
+
+document.getElementById("loadDailyAttBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminDailyAttMsg");
+  const wrap = document.getElementById("dailyAttTableWrap");
+  msgEl.textContent = "হাজিরা তালিকা লোড হচ্ছে...";
+  const data = await callAdminApi("get_daily_attendance", {
+    date: document.getElementById("dailyAttDate").value,
+    className: document.getElementById("dailyAttClass").value,
+    section: document.getElementById("dailyAttSection").value.trim(),
+    groupName: document.getElementById("dailyAttGroup").value.trim()
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "লোড করা যায়নি।";
+    return;
+  }
+  const list = data.students || [];
+  wrap.innerHTML = `
+    <table class="data-table" id="dailyAttTable">
+      <thead><tr><th>Roll</th><th>ID</th><th>Name</th><th>Section</th><th>Status</th></tr></thead>
+      <tbody>
+        ${list.map(st => `
+          <tr data-sid="${escapeHtml(st.studentId)}" data-roll="${escapeHtml(st.roll)}" data-name="${escapeHtml(st.name)}" data-sec="${escapeHtml(st.section)}" data-grp="${escapeHtml(st.group)}">
+            <td>${escapeHtml(st.roll)}</td>
+            <td>${escapeHtml(st.studentId)}</td>
+            <td>${escapeHtml(st.name)}</td>
+            <td>${escapeHtml(st.section)}</td>
+            <td>
+              <select class="att-status">
+                <option value="Present" ${st.status === "Present" ? "selected" : ""}>Present</option>
+                <option value="Absent" ${st.status === "Absent" ? "selected" : ""}>Absent</option>
+                <option value="Late" ${st.status === "Late" ? "selected" : ""}>Late</option>
+              </select>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `${list.length} জন শিক্ষার্থী লোড হয়েছে।`;
+});
+
+document.getElementById("saveDailyAttBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("adminDailyAttMsg");
+  const records = [];
+  document.querySelectorAll("#dailyAttTable tbody tr").forEach(tr => {
+    records.push({
+      studentId: tr.getAttribute("data-sid"),
+      roll: tr.getAttribute("data-roll"),
+      name: tr.getAttribute("data-name"),
+      section: tr.getAttribute("data-sec"),
+      group: tr.getAttribute("data-grp"),
+      status: tr.querySelector(".att-status")?.value || "Present"
+    });
+  });
+  const data = await callAdminApi("save_daily_attendance", {
+    date: document.getElementById("dailyAttDate").value,
+    className: document.getElementById("dailyAttClass").value,
+    section: document.getElementById("dailyAttSection").value.trim(),
+    groupName: document.getElementById("dailyAttGroup").value.trim(),
+    records
+  });
+  msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
+  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
+});
+
+document.getElementById("studentPhotoForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const msgEl = document.getElementById("studentPhotoMsg");
+  const fd = new FormData(e.target);
+  const data = await callAdminApi("update_student_photo", {
+    studentId: fd.get("studentId"),
+    photoUrl: fd.get("photoUrl")
+  });
+  msgEl.className = "form-msg " + (data.ok ? "msg-ok" : "msg-err");
+  msgEl.textContent = data.message || data.error || "সম্পন্ন হয়েছে।";
+  if (data.ok) e.target.reset();
+});
+
+document.getElementById("genIdCardsBtn")?.addEventListener("click", async () => {
+  const msgEl = document.getElementById("idCardMsg");
+  const area = document.getElementById("idCardsPreviewArea");
+  msgEl.textContent = "ID Card তৈরি হচ্ছে...";
+  const qVal = document.getElementById("idCardQuery").value.trim();
+  const data = await callAdminApi("get_id_cards", {
+    className: document.getElementById("idCardClass").value,
+    section: document.getElementById("idCardSection").value.trim(),
+    groupName: document.getElementById("idCardGroup").value.trim(),
+    roll: qVal,
+    studentId: qVal
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "ID Card তৈরি করা যায়নি।";
+    return;
+  }
+  const cards = data.students || [];
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `${cards.length} টি Student ID Card প্রস্তুত।`;
+  area.innerHTML = cards.map(c => `
+    <div class="id-card">
+      <div class="id-card-top">
+        ${data.school?.logoUrl ? `<img src="${escapeHtml(data.school.logoUrl)}" alt="Logo" class="id-card-logo" onerror="this.style.display='none'" />` : ""}
+        <div>
+          <div style="font-weight:700;font-size:13px;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</div>
+          <div style="font-size:11px;opacity:.9;">STUDENT ID CARD • EIIN: ${escapeHtml(data.school?.eiin || "117465")}</div>
+        </div>
+      </div>
+      <div class="id-card-body">
+        <img src="${escapeHtml(c.photoUrl || "")}" alt="${escapeHtml(c.name)}" class="id-card-photo" onerror="this.style.display='none'" />
+        <div class="id-card-meta">
+          <div style="font-weight:700;font-size:14px;">${escapeHtml(c.name)}</div>
+          <div>ID: <strong>${escapeHtml(c.studentId)}</strong> | Roll: <strong>${escapeHtml(c.roll)}</strong></div>
+          <div>Class: ${escapeHtml(c.className)} | Sec: ${escapeHtml(c.section)} | Grp: ${escapeHtml(c.group)}</div>
+          ${c.phone ? `<div>Phone: ${escapeHtml(c.phone)}</div>` : ""}
+        </div>
+      </div>
+    </div>
+  `).join("");
+});
+
+document.getElementById("printIdCardsBtn")?.addEventListener("click", () => window.print());

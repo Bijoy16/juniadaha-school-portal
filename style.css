@@ -603,3 +603,97 @@ input, select, textarea {
   padding: 6px 12px;
   font-size: 13px;
 }
+
+
+.marksheet-box {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  background: #fff;
+  margin-bottom: 18px;
+  break-inside: avoid;
+}
+
+.marksheet-head {
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.admit-card {
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  padding: 14px;
+  background: #fff;
+  margin-bottom: 14px;
+  break-inside: avoid;
+}
+
+.id-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+}
+
+.id-card {
+  border: 1.5px solid var(--primary);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  break-inside: avoid;
+}
+
+.id-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--primary);
+  color: #fff;
+  padding: 10px 12px;
+}
+
+.id-card-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.id-card-body {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  align-items: center;
+}
+
+.id-card-photo {
+  width: 78px;
+  height: 92px;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: #f8fafc;
+}
+
+.id-card-meta {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media print {
+  .navbar, .hero, .section:not(#admin), .admin-topbar, .admin-tabs, #adminNoticeForm, #adminStudentForm, #tab-notice, #tab-student, #tab-marks, #tab-people, #tab-config, #tab-inbox, .admin-actions-inline, .form-grid, .form-msg, .divider, .footer {
+    display: none !important;
+  }
+  .printable-area, .id-card-grid {
+    display: block !important;
+  }
+  .id-card-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 12px !important;
+  }
+}
