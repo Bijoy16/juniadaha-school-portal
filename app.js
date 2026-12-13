@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxkazBGfuJ5y7d1FQEEH8pKgd-pxuxVDfSIvAcXLAGBXmTPhIGLNypwm-ZNNNjjqvz0/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwR0j9VaRgvJB2fRNv7tn065li7B1reQL9ayH1OzBokHrWTHpNLwEFCsuT1-Pa_EX9h/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -203,7 +203,7 @@ document.getElementById("resultForm").addEventListener("submit", async (e) => {
 
   const fd = new FormData(e.target);
   const className = fd.get("className") || "";
-  const exam = fd.get("exam") || "Annual";
+  const exam = fd.get("exam") || "Annual Examination";
   const roll = (fd.get("roll") || "").trim();
   const studentId = (fd.get("studentId") || "").trim();
 
