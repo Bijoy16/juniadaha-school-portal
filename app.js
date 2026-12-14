@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwNzFw-vwlQJwTGkrCdnGfZD_f-f4M6pz1KhvEO_OTqRpem_qGf_fTOJYgunygXQPy/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8CwtSm-XL7k1vusX6WvoweVy8YFquyjveEi0l3iES-euqLMqq-vvqlFM2-rRgOB78/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -340,20 +340,40 @@ document.getElementById("resultForm").addEventListener("submit", async (e) => {
     }
 
     const r = data.result;
+    const subs = Array.isArray(r.marksheetSubjects) ? r.marksheetSubjects : (Array.isArray(r.subjects) ? r.subjects : []);
+    const schoolTitle = document.getElementById("schoolName")?.textContent?.trim() || "জুনিয়াদহ মাধ্যমিক বিদ্যালয় (Juniadaha Secondary School)";
+    const schoolAddr = document.getElementById("schoolAddress")?.textContent?.trim() || "জুনিয়াদহ, ভেড়ামারা, কুষ্টিয়া";
+
     outEl.innerHTML = `
-      <div class="result-card">
-        <h3>${escapeHtml(r.name)} (${escapeHtml(r.exam)} ${escapeHtml(r.year)})</h3>
-        <p class="muted">শ্রেণি: ${escapeHtml(r.className)}${r.section ? ` | শাখা: ${escapeHtml(r.section)}` : ""}${r.group ? ` | বিভাগ: ${escapeHtml(r.group)}` : ""} | রোল: ${escapeHtml(r.roll)} | আইডি: ${escapeHtml(r.studentId)}</p>
-        <div class="result-grid">
-          <div class="result-stat"><span>স্ট্যাটাস</span><strong>${escapeHtml(r.resultStatus)}</strong></div>
-          <div class="result-stat"><span>GPA</span><strong>${escapeHtml(r.gpa)}</strong></div>
-          <div class="result-stat"><span>গ্রেড</span><strong>${escapeHtml(r.grade)}</strong></div>
+      <div id="publicMarksheetCard" class="marksheet-box a4-sheet bordered-marksheet public-ms-card">
+        <div class="public-ms-head">
+          <h3>${escapeHtml(schoolTitle)}</h3>
+          <div class="muted">${escapeHtml(schoolAddr)}</div>
+          <div class="public-ms-badge">ACADEMIC TRANSCRIPT / MARKSHEET — ${escapeHtml(r.exam || exam)} (${escapeHtml(r.year || "2026")})</div>
+        </div>
+
+        <div class="public-ms-meta">
+          <div><strong>শিক্ষার্থীর নাম:</strong> ${escapeHtml(r.name || "")}</div>
+          <div><strong>রোল নম্বর:</strong> ${escapeHtml(r.roll || "")}</div>
+          <div><strong>স্টুডেন্ট আইডি:</strong> ${escapeHtml(r.studentId || "")}</div>
+          <div><strong>শ্রেণি:</strong> ${escapeHtml(r.className || className)}</div>
+          <div><strong>শাখা:</strong> ${escapeHtml(r.section || section || "-")}</div>
+          <div><strong>বিভাগ:</strong> ${escapeHtml(r.group || group || "General")}</div>
+          ${r.fatherName ? `<div><strong>পিতার নাম:</strong> ${escapeHtml(r.fatherName)}</div>` : ""}
+          ${r.motherName ? `<div><strong>মাতার নাম:</strong> ${escapeHtml(r.motherName)}</div>` : ""}
+        </div>
+
+        <div class="result-grid" style="margin-top:12px;">
+          <div class="result-stat"><span>স্ট্যাটাস</span><strong>${escapeHtml(r.resultStatus || r.result || "-")}</strong></div>
+          <div class="result-stat"><span>GPA</span><strong>${escapeHtml(r.gpa ?? "0.00")}</strong></div>
+          <div class="result-stat"><span>গ্রেড</span><strong>${escapeHtml(r.grade || "-")}</strong></div>
           <div class="result-stat"><span>মোট নম্বর</span><strong>${escapeHtml(r.total === 0 || r.total ? r.total : 0)}</strong></div>
           <div class="result-stat"><span>মেরিট</span><strong>${escapeHtml(r.merit || "-")}</strong></div>
         </div>
-        ${Array.isArray(r.marksheetSubjects) && r.marksheetSubjects.length ? `
+
+        ${subs.length ? `
           <div class="table-wrap" style="margin-top:14px;">
-            <table class="data-table">
+            <table class="data-table pdf-tab-table">
               <thead>
                 <tr>
                   <th>বিষয়</th>
@@ -365,22 +385,34 @@ document.getElementById("resultForm").addEventListener("submit", async (e) => {
                 </tr>
               </thead>
               <tbody>
-                ${r.marksheetSubjects.map(sub => `
+                ${subs.map(sub => `
                   <tr>
-                    <td>${escapeHtml(sub.name || "")}</td>
+                    <td style="text-align:left;"><strong>${escapeHtml(sub.name || sub.subjectName || "")}</strong></td>
                     <td>${escapeHtml(sub.cq ?? 0)}</td>
                     <td>${escapeHtml(sub.mcq ?? 0)}</td>
                     <td>${escapeHtml(sub.practical ?? 0)}</td>
                     <td><strong>${escapeHtml(sub.total ?? 0)}</strong></td>
-                    <td>${escapeHtml(sub.grade || "-")}</td>
+                    <td><strong>${escapeHtml(sub.grade || "-")}</strong></td>
                   </tr>
                 `).join("")}
               </tbody>
             </table>
           </div>
-        ` : ""}
+        ` : `<p class="muted" style="margin-top:10px;">বিষয়ভিত্তিক নম্বর তালিকায় পাওয়া যায়নি।</p>`}
+
+        <div class="public-ms-actions">
+          <button type="button" id="printPublicMarksheetBtn" class="btn btn-primary">মার্কশিট প্রিন্ট / PDF (A4)</button>
+        </div>
       </div>
     `;
+
+    document.getElementById("printPublicMarksheetBtn")?.addEventListener("click", () => {
+      document.body.classList.add("ms-print-mode");
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove("ms-print-mode");
+      }, 500);
+    });
   } catch (err) {
     outEl.innerHTML = `<p class="msg-err">ফলাফল আনতে সমস্যা হয়েছে।</p>`;
   }

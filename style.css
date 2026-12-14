@@ -1768,3 +1768,73 @@ body.admission-only-view .main-content {
   padding-top: 24px;
   padding-bottom: 36px;
 }
+
+
+.public-ms-card {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 10px;
+  padding: 18px;
+}
+
+.public-ms-head {
+  text-align: center;
+  border-bottom: 2px solid #0f294a;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.public-ms-head h3 {
+  margin: 0;
+  color: #0f294a;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.public-ms-badge {
+  display: inline-block;
+  margin-top: 6px;
+  background: #0f294a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 12px;
+  border-radius: 999px;
+}
+
+.public-ms-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px 14px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+}
+
+.public-ms-actions {
+  margin-top: 14px;
+  text-align: right;
+}
+
+@media print {
+  body.ms-print-mode * {
+    visibility: hidden;
+  }
+  body.ms-print-mode #publicMarksheetCard,
+  body.ms-print-mode #publicMarksheetCard * {
+    visibility: visible;
+  }
+  body.ms-print-mode #publicMarksheetCard {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 8mm;
+  }
+  body.ms-print-mode .public-ms-actions {
+    display: none !important;
+  }
+}
