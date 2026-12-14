@@ -1762,3 +1762,9 @@ body {
   align-items: center;
   margin-bottom: 10px;
 }
+
+
+body.admission-only-view .main-content {
+  padding-top: 24px;
+  padding-bottom: 36px;
+}

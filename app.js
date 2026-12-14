@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxb8Q7JLIs9azql5scQXRskQlMbL0JFfA8OjLkdPdD9uaWONaFIlTRrFraNrgumU3L/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxwNzFw-vwlQJwTGkrCdnGfZD_f-f4M6pz1KhvEO_OTqRpem_qGf_fTOJYgunygXQPy/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -1938,13 +1938,40 @@ document.getElementById("admPrintLookupBtn")?.addEventListener("click", () => {
 });
 
 
+function setPortalElementsHiddenForAdmission(hideOthers) {
+  const selectorsToHide = [
+    "header.topbar",
+    "section.hero",
+    "#notices",
+    "#result",
+    "#teachers",
+    "#gallery",
+    "#contact",
+    "#admin",
+    "footer.footer"
+  ];
+  selectorsToHide.forEach((sel) => {
+    document.querySelectorAll(sel).forEach((el) => {
+      el.style.display = hideOthers ? "none" : "";
+    });
+  });
+  document.body.classList.toggle("admission-only-view", Boolean(hideOthers));
+}
+
 function openAdmission2027Section(scrollToSec = true) {
   const sec = document.getElementById("admission");
   if (!sec) return;
+  setPortalElementsHiddenForAdmission(true);
   sec.style.display = "block";
   if (scrollToSec) {
-    sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
+}
+
+function closeAdmission2027Section() {
+  const sec = document.getElementById("admission");
+  if (sec) sec.style.display = "none";
+  setPortalElementsHiddenForAdmission(false);
 }
 
 document.getElementById("openAdmission2027Btn")?.addEventListener("click", (e) => {
@@ -1960,8 +1987,7 @@ document.querySelectorAll('a[href="#admission"]').forEach((link) => {
 });
 
 document.getElementById("closeAdmission2027Btn")?.addEventListener("click", () => {
-  const sec = document.getElementById("admission");
-  if (sec) sec.style.display = "none";
+  closeAdmission2027Section();
 });
 
 if (window.location.hash === "#admission") {
