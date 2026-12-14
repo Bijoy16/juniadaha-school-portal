@@ -64,79 +64,308 @@
       <div id="noticeList" class="notice-list"></div>
     </section>
 
-    <section id="admission" class="section two-col">
-      <div class="card">
-        <h2 id="admissionTitle">Admission Information — Session 2027</h2>
-        <p class="muted">Complete your online preliminary admission application within the deadline.</p>
-        <div class="meta-box">
-          <div><strong>Application Deadline:</strong> <span id="deadlineText">15 December 2026</span></div>
-          <div><strong>Admission Test Date:</strong> <span id="testDateText">22 December 2026</span></div>
-          <div><strong>Eligible Classes:</strong> Class 6, Class 7, Class 8 &amp; Class 9</div>
-        </div>
-        <ul class="checklist">
-          <li>Photocopy of Birth Registration Certificate</li>
-          <li>Testimonial / Transfer Certificate from Previous School</li>
-          <li>2 Passport-size Photographs of the Student</li>
-          <li>Photocopy of Guardian National ID (NID)</li>
-        </ul>
+    <section id="admission" class="section card admission-full-card">
+      <div class="adm-bismillah">বিসমিল্লাহির রহমানির রাহিম</div>
+      <div class="adm-school-banner">
+        <h2 id="admissionTitle">জুনিয়াদহ মাধ্যমিক বিদ্যালয়</h2>
+        <div class="adm-submeta">স্থাপিতঃ ১৮৭২ খ্রি. | EIIN: 117465</div>
+        <div class="adm-subaddr">জুনিয়াদহ, ভেড়ামারা, কুষ্টিয়া।</div>
+        <div class="adm-form-badge">ভর্তির আবেদন ফরম</div>
       </div>
 
-      <div class="card">
-        <h2>Online Admission Application Form</h2>
-        <form id="admissionForm" class="form-grid">
-          <label>
-            Student Name *
-            <input type="text" name="studentName" required placeholder="Full Name of Student" />
-          </label>
-          <div class="row-2">
+      <form id="admissionForm" class="adm-form-body">
+        <div class="adm-top-bar-grid">
+          <div class="adm-serial-box">
+            <div class="adm-label-sm">ক্রমিক নং (অটো জেনারেটেড)</div>
+            <div id="admGeneratedSerial" class="adm-serial-val">সাবমিট করলে তৈরি হবে</div>
+          </div>
+          <div class="adm-session-box">
+            <label class="adm-label-sm" for="admSessionInput">শিক্ষাবর্ষ (Session)</label>
+            <input type="text" id="admSessionInput" name="session" value="2027" readonly />
+          </div>
+          <div class="adm-photo-box">
+            <label class="adm-label-sm" for="admPhotoInput">
+              পাসপোর্ট সাইজের ছবি আপলোড করুন * <span class="muted">(ছবি ফরমে ও অ্যাডমিট কার্ডে বসবে)</span>
+            </label>
+            <div class="adm-photo-row">
+              <input type="file" id="admPhotoInput" name="photoFile" accept="image/*" required />
+              <div id="admPhotoPreviewBox" class="adm-passport-preview">
+                <span>পার্সপোর্ট<br/>সাইজের<br/>ছবি</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="adm-block">
+          <div class="adm-block-title">১। ছাত্র/ছাত্রীর তথ্য</div>
+          <div class="form-grid">
+            <label class="full">
+              ১। জন্ম নিবন্ধন অনুসারে ছাত্র/ছাত্রীর নাম (বাংলায়): *
+              <input type="text" name="studentNameBn" required placeholder="বাংলায় পূর্ণ নাম লিখুন" />
+            </label>
+            <label class="full">
+              ইংরেজীতে (In English Block Letters): *
+              <input type="text" name="studentNameEn" required placeholder="FULL NAME IN ENGLISH" style="text-transform:uppercase;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="adm-block">
+          <div class="adm-block-title">২ ও ৪। পিতার তথ্য</div>
+          <div class="form-grid">
             <label>
-              Class Applying For *
+              ২। NID অনুসারে পিতার নাম (বাংলায়): *
+              <input type="text" name="fatherNameBn" required placeholder="পিতার নাম (বাংলায়)" />
+            </label>
+            <label>
+              পেশা:
+              <input type="text" name="fatherOccupation" placeholder="যেমন: কৃষি / ব্যবসা / চাকুরী" />
+            </label>
+            <label>
+              পিতার NID নং:
+              <input type="text" name="fatherNID" placeholder="জাতীয় পরিচয়পত্র নম্বর" />
+            </label>
+            <label>
+              ইংরেজীতে (Father's Name in English):
+              <input type="text" name="fatherNameEn" placeholder="FATHER'S NAME IN ENGLISH" style="text-transform:uppercase;" />
+            </label>
+            <label class="full">
+              ৪। পিতার বাৎসরিক আয় (টাকা):
+              <input type="text" name="fatherIncome" placeholder="যেমন: ১,২০,০০০/-" />
+            </label>
+          </div>
+        </div>
+
+        <div class="adm-block">
+          <div class="adm-block-title">৩। মাতার তথ্য</div>
+          <div class="form-grid">
+            <label>
+              ৩। NID অনুসারে মাতার নাম (বাংলায়): *
+              <input type="text" name="motherNameBn" required placeholder="মাতার নাম (বাংলায়)" />
+            </label>
+            <label>
+              পেশা:
+              <input type="text" name="motherOccupation" placeholder="যেমন: গৃহিণী / চাকুরী" />
+            </label>
+            <label>
+              মাতার NID নং:
+              <input type="text" name="motherNID" placeholder="জাতীয় পরিচয়পত্র নম্বর" />
+            </label>
+            <label>
+              ইংরেজীতে (Mother's Name in English):
+              <input type="text" name="motherNameEn" placeholder="MOTHER'S NAME IN ENGLISH" style="text-transform:uppercase;" />
+            </label>
+          </div>
+        </div>
+
+        <div class="adm-block">
+          <div class="adm-block-title">৫। ঠিকানা ও যোগাযোগ</div>
+          <div class="form-grid">
+            <div class="full adm-subhead">৫। ক) অস্থায়ী ঠিকানা:</div>
+            <label>
+              গ্রাম:
+              <input type="text" id="presentVillage" name="presentVillage" placeholder="গ্রামের নাম" />
+            </label>
+            <label>
+              ডাকঘর:
+              <input type="text" id="presentPostOffice" name="presentPostOffice" placeholder="ডাকঘর" />
+            </label>
+            <label>
+              থানা/উপজেলা:
+              <input type="text" id="presentUpazila" name="presentUpazila" value="ভেড়ামারা" />
+            </label>
+            <label>
+              জেলা:
+              <input type="text" id="presentDistrict" name="presentDistrict" value="কুষ্টিয়া" />
+            </label>
+            <label class="full">
+              মোবাইল নং: *
+              <input type="tel" name="mobile" required placeholder="017XXXXXXXX" />
+            </label>
+
+            <div class="full adm-subhead">
+              খ) স্থায়ী ঠিকানা:
+              <label class="adm-inline-check">
+                <input type="checkbox" id="sameAddressCheckbox" name="sameAddress" />
+                অস্থায়ী ঠিকানার অনুরূপ
+              </label>
+            </div>
+            <label>
+              গ্রাম:
+              <input type="text" id="permanentVillage" name="permanentVillage" placeholder="গ্রামের নাম" />
+            </label>
+            <label>
+              ডাকঘর:
+              <input type="text" id="permanentPostOffice" name="permanentPostOffice" placeholder="ডাকঘর" />
+            </label>
+            <label>
+              থানা/উপজেলা:
+              <input type="text" id="permanentUpazila" name="permanentUpazila" value="ভেড়ামারা" />
+            </label>
+            <label>
+              জেলা:
+              <input type="text" id="permanentDistrict" name="permanentDistrict" value="কুষ্টিয়া" />
+            </label>
+          </div>
+        </div>
+
+        <div class="adm-block">
+          <div class="adm-block-title">৬। পিতার অবর্তমানে অভিভাবকের তথ্য (প্রযোজ্য ক্ষেত্রে):</div>
+          <div class="form-grid">
+            <label>
+              অভিভাবকের নাম:
+              <input type="text" name="guardianName" />
+            </label>
+            <label>
+              পেশা:
+              <input type="text" name="guardianOccupation" />
+            </label>
+            <label>
+              সম্পর্ক:
+              <input type="text" name="guardianRelation" />
+            </label>
+            <label>
+              মোবাইল নং:
+              <input type="tel" name="guardianMobile" />
+            </label>
+            <label>
+              গ্রাম:
+              <input type="text" name="guardianVillage" />
+            </label>
+            <label>
+              ডাকঘর:
+              <input type="text" name="guardianPostOffice" />
+            </label>
+            <label>
+              থানা/উপজেলা:
+              <input type="text" name="guardianUpazila" />
+            </label>
+            <label>
+              জেলা:
+              <input type="text" name="guardianDistrict" />
+            </label>
+          </div>
+        </div>
+
+        <div class="adm-block">
+          <div class="adm-block-title">৭, ৮ ও ১২। ব্যক্তিগত তথ্য</div>
+          <div class="form-grid">
+            <label>
+              ৭। আবেদনকারীর জন্ম তারিখ: *
+              <input type="date" id="admDobInput" name="dob" required />
+            </label>
+            <label>
+              বয়স (০১ জানুয়ারি অনুযায়ী):
+              <input type="text" id="admAgeJan1Input" name="ageJan1" placeholder="যেমন: ১১ বছর ০৫ মাস" />
+            </label>
+            <label>
+              ৮। আবেদনকারীর জন্ম নিবন্ধন নং (১৭ ডিজিট): *
+              <input type="text" name="birthRegNo" required placeholder="১৭ ডিজিটের জন্ম নিবন্ধন নম্বর" />
+            </label>
+            <label>
+              জাতীয়তা:
+              <input type="text" name="nationality" value="বাংলাদেশী" />
+            </label>
+            <label>
+              ধর্ম:
+              <select name="religion">
+                <option value="ইসলাম">ইসলাম</option>
+                <option value="হিন্দু">হিন্দু</option>
+                <option value="বৌদ্ধ">বৌদ্ধ</option>
+                <option value="খ্রিস্টান">খ্রিস্টান</option>
+                <option value="অন্যান্য">অন্যান্য</option>
+              </select>
+            </label>
+            <label>
+              ১২। আবেদনকারীর রক্তের গ্রুপ:
+              <select name="bloodGroup">
+                <option value="">নির্বাচন করুন</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="adm-block">
+          <div class="adm-block-title">৯, ১০ ও ১১। পূর্বের শ্রেণীর তথ্য, ভর্তিচ্ছু শ্রেণি ও পূর্ববর্তী বিদ্যালয়</div>
+          <div class="form-grid">
+            <label>
+              ৯। পূর্বের শ্রেণীর তথ্য - শ্রেণী:
+              <input type="text" name="prevClass" placeholder="যেমন: ৫ম / ৬ষ্ঠ" />
+            </label>
+            <label>
+              শাখা:
+              <input type="text" name="prevSection" placeholder="শাখা" />
+            </label>
+            <label>
+              রোল নং:
+              <input type="text" name="prevRoll" placeholder="পূর্বের রোল" />
+            </label>
+            <label>
+              ১০। কোন শ্রেণীতে ভর্তি হতে ইচ্ছুক: *
               <select name="classApplying" required>
-                <option value="">Select Class</option>
-                <option value="6">Class 6</option>
-                <option value="7">Class 7</option>
-                <option value="8">Class 8</option>
-                <option value="9">Class 9</option>
+                <option value="6">৬ষ্ঠ শ্রেণী</option>
+                <option value="7">৭ম শ্রেণী</option>
+                <option value="8">৮ম শ্রেণী</option>
+                <option value="9">৯ম শ্রেণী</option>
               </select>
             </label>
             <label>
-              Division / Group (If Applicable)
+              বিভাগ (৯ম/১০ম শ্রেণীর জন্য):
               <select name="group">
-                <option value="">Not Applicable</option>
-                <option value="Science">Science</option>
-                <option value="Humanities">Humanities</option>
-                <option value="Business Studies">Business Studies</option>
+                <option value="">প্রযোজ্য নয় (৬ষ্ঠ-৮ম)</option>
+                <option value="Science">বিজ্ঞান (Science)</option>
+                <option value="Humanities">মানবিক (Humanities)</option>
+                <option value="Business Studies">ব্যবসায় শিক্ষা (Business Studies)</option>
               </select>
             </label>
-          </div>
-          <label>
-            Birth Registration Number
-            <input type="text" name="birthRegNo" placeholder="১৭ ডিজিটের Birth Registration Number" />
-          </label>
-          <div class="row-2">
             <label>
-              Father Name *
-              <input type="text" name="fatherName" required />
+              চতুর্থ বিষয় (৯ম/১০ম শ্রেণীর জন্য):
+              <input type="text" name="fourthSubject" placeholder="যেমন: উচ্চতর গণিত / কৃষি শিক্ষা" />
             </label>
-            <label>
-              Mother Name *
-              <input type="text" name="motherName" required />
+            <label class="full">
+              ১১। পূর্বে কোন বিদ্যালয়ে পড়াশুনা করিয়া থাকিলে তাহার নাম ও ঠিকানা:
+              <input type="text" name="prevSchool" placeholder="পূর্ববর্তী বিদ্যালয়ের পূর্ণ নাম ও ঠিকানা" />
             </label>
           </div>
-          <div class="row-2">
+        </div>
+
+        <div class="adm-block">
+          <div class="adm-block-title">প্রয়োজনীয় ডকুমেন্ট সংযুক্ত করুন (জন্ম নিবন্ধন, পিতা-মাতার NID, পূর্বের শ্রেণির মার্কশিট/প্রশংসাপত্র - PDF/JPG/PNG):</div>
+          <div class="form-grid">
             <label>
-              Contact Mobile Number *
-              <input type="tel" name="mobile" required placeholder="01XXXXXXXXX" />
+              ১. জন্ম নিবন্ধন সনদের কপি:
+              <input type="file" id="admBirthCertInput" name="birthCertFile" accept=".pdf,image/*" />
             </label>
             <label>
-              Address *
-              <input type="text" name="address" required placeholder="Village / Post Office / Upazila" />
+              ২. পিতা/মাতার NID কপি:
+              <input type="file" id="admNidDocInput" name="nidDocFile" accept=".pdf,image/*" />
+            </label>
+            <label class="full">
+              ৩. পূর্ববর্তী স্কুলের প্রত্যয়নপত্র/মার্কশিট:
+              <input type="file" id="admPrevCertInput" name="prevCertFile" accept=".pdf,image/*" />
             </label>
           </div>
-          <button type="submit" class="btn btn-primary">Submit Application</button>
-          <div id="admissionMsg" class="form-msg"></div>
-        </form>
-      </div>
+        </div>
+
+        <div class="adm-pledge-box">
+          <p><strong>ছাত্র/ছাত্রীর অঙ্গীকার:</strong> আমি ওয়াদা করিতেছি যে, অত্র বিদ্যালয়ের সকল নিয়ম কানুন মানিয়া চলিতে বাধ্য থাকিব।</p>
+          <p><strong>অভিভাবকের অঙ্গীকার:</strong> উপরে বর্ণিত তথ্যের সত্যতা স্বীকার পূর্বক আমি অঙ্গীকার করিতেছি যে, জুনিয়াদহ মাধ্যমিক বিদ্যালয়ের দেনা পাওনাদি সময়মত পরিশোধ করিব ও বিদ্যালয়ের সকল নিয়ম কানুন মানিয়া চলিব।</p>
+        </div>
+
+        <div class="adm-submit-wrap admin-actions-inline" style="justify-content:center;gap:12px;flex-wrap:wrap;">
+          <button type="submit" class="btn btn-primary adm-submit-btn">আবেদন জমা দিন (Submit Form)</button>
+          <button type="button" id="admDownloadFormBtn" class="btn btn-outline adm-download-btn">ফরম ডাউনলোড / প্রিন্ট (A4)</button>
+          <div id="admissionMsg" class="form-msg" style="width:100%;"></div>
+        </div>
+      </form>
     </section>
 
     <section id="result" class="section card">

@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4EAgIU6H5F8cKhdVola7xyJYiKQ8-dPsikT7fOY2-Yzg0O2EGzMTGIkOGR3LAn1U2/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxS4gFuyxBVBbDyhS3X4QUH291j8p2nKJXtfDxVIe0XqxT2BUTPquF9UvYbYg2rvMxp/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -167,9 +167,74 @@ async function loadPortalData() {
   }
 }
 
+function fileToBase64Obj(fileInputId) {
+  return new Promise((resolve) => {
+    const el = document.getElementById(fileInputId);
+    const f = el && el.files && el.files[0];
+    if (!f) return resolve({ base64: "", mime: "", name: "" });
+    const reader = new FileReader();
+    reader.onload = () => resolve({ base64: String(reader.result || ""), mime: f.type || "", name: f.name || "" });
+    reader.onerror = () => resolve({ base64: "", mime: "", name: "" });
+    reader.readAsDataURL(f);
+  });
+}
+
+document.getElementById("admPhotoInput")?.addEventListener("change", (e) => {
+  const prevBox = document.getElementById("admPhotoPreviewBox");
+  const file = e.target.files && e.target.files[0];
+  if (!prevBox) return;
+  if (!file) {
+    prevBox.innerHTML = `<span>পার্সপোর্ট<br/>সাইজের<br/>ছবি</span>`;
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => {
+    prevBox.innerHTML = `<img src="${reader.result}" alt="Passport Photo" />`;
+  };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById("admDobInput")?.addEventListener("change", (e) => {
+  const ageEl = document.getElementById("admAgeJan1Input");
+  if (!ageEl || !e.target.value) return;
+  const dob = new Date(e.target.value + "T00:00:00");
+  if (isNaN(dob.getTime())) return;
+  const refYear = Number(document.getElementById("admSessionInput")?.value || 2027);
+  const jan1 = new Date(refYear, 0, 1);
+  let years = jan1.getFullYear() - dob.getFullYear();
+  let months = jan1.getMonth() - dob.getMonth();
+  if (jan1.getDate() < dob.getDate()) months -= 1;
+  if (months < 0) {
+    years -= 1;
+    months += 12;
+  }
+  if (years >= 0) {
+    ageEl.value = `${years} বছর ${String(Math.max(0, months)).padStart(2, "0")} মাস`;
+  }
+});
+
+function syncPermanentAddress() {
+  const chk = document.getElementById("sameAddressCheckbox");
+  if (!chk || !chk.checked) return;
+  const pV = document.getElementById("permanentVillage");
+  const pP = document.getElementById("permanentPostOffice");
+  const pU = document.getElementById("permanentUpazila");
+  const pD = document.getElementById("permanentDistrict");
+  if (pV) pV.value = document.getElementById("presentVillage")?.value || "";
+  if (pP) pP.value = document.getElementById("presentPostOffice")?.value || "";
+  if (pU) pU.value = document.getElementById("presentUpazila")?.value || "";
+  if (pD) pD.value = document.getElementById("presentDistrict")?.value || "";
+}
+
+document.getElementById("sameAddressCheckbox")?.addEventListener("change", syncPermanentAddress);
+["presentVillage", "presentPostOffice", "presentUpazila", "presentDistrict"].forEach(id => {
+  document.getElementById(id)?.addEventListener("input", syncPermanentAddress);
+});
+
 document.getElementById("admissionForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const msgEl = document.getElementById("admissionMsg");
+  const serialEl = document.getElementById("admGeneratedSerial");
   msgEl.className = "form-msg";
 
   if (!isConfiguredUrl()) {
@@ -178,12 +243,40 @@ document.getElementById("admissionForm").addEventListener("submit", async (e) =>
     return;
   }
 
-  const payload = Object.fromEntries(new FormData(e.target).entries());
-  payload.type = "admission";
-  payload.session = "2027";
-
-  msgEl.textContent = "আবেদন পাঠানো হচ্ছে...";
+  msgEl.textContent = "আবেদন ও ডকুমেন্ট জমা হচ্ছে...";
   try {
+    const fd = new FormData(e.target);
+    const payload = {};
+    fd.forEach((val, key) => {
+      if (!(val instanceof File)) payload[key] = val;
+    });
+    payload.type = "admission";
+    payload.session = document.getElementById("admSessionInput")?.value || "2027";
+    payload.studentName = payload.studentNameBn || "";
+    payload.fatherName = payload.fatherNameBn || "";
+    payload.motherName = payload.motherNameBn || "";
+    payload.address = [payload.presentVillage, payload.presentPostOffice, payload.presentUpazila, payload.presentDistrict].filter(Boolean).join(", ");
+    payload.sameAddress = Boolean(document.getElementById("sameAddressCheckbox")?.checked);
+
+    const [photoObj, birthObj, nidObj, prevObj] = await Promise.all([
+      fileToBase64Obj("admPhotoInput"),
+      fileToBase64Obj("admBirthCertInput"),
+      fileToBase64Obj("admNidDocInput"),
+      fileToBase64Obj("admPrevCertInput")
+    ]);
+    payload.photoBase64 = photoObj.base64;
+    payload.photoMime = photoObj.mime;
+    payload.photoName = photoObj.name;
+    payload.birthCertBase64 = birthObj.base64;
+    payload.birthCertMime = birthObj.mime;
+    payload.birthCertName = birthObj.name;
+    payload.nidDocBase64 = nidObj.base64;
+    payload.nidDocMime = nidObj.mime;
+    payload.nidDocName = nidObj.name;
+    payload.prevCertBase64 = prevObj.base64;
+    payload.prevCertMime = prevObj.mime;
+    payload.prevCertName = prevObj.name;
+
     const res = await fetch(APPS_SCRIPT_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -193,7 +286,12 @@ document.getElementById("admissionForm").addEventListener("submit", async (e) =>
     if (data && data.ok) {
       msgEl.className = "form-msg msg-ok";
       msgEl.textContent = data.message || "আবেদন সফলভাবে জমা হয়েছে।";
+      if (serialEl && data.applicationNo) {
+        serialEl.textContent = data.applicationNo;
+      }
       e.target.reset();
+      const prevBox = document.getElementById("admPhotoPreviewBox");
+      if (prevBox) prevBox.innerHTML = `<span>পার্সপোর্ট<br/>সাইজের<br/>ছবি</span>`;
     } else {
       msgEl.className = "form-msg msg-err";
       msgEl.textContent = (data && data.error) || "আবেদন জমা দেওয়া যায়নি।";
@@ -1729,4 +1827,18 @@ document.getElementById("umFromClassSelect")?.addEventListener("change", (e) => 
   if (toEl && ["7", "8", "9", "10"].includes(nextCls)) {
     toEl.value = nextCls;
   }
+});
+
+
+document.getElementById("admDownloadFormBtn")?.addEventListener("click", () => {
+  const admSec = document.getElementById("admission");
+  if (!admSec) {
+    window.print();
+    return;
+  }
+  document.body.classList.add("adm-print-mode");
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove("adm-print-mode");
+  }, 500);
 });

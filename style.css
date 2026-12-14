@@ -1507,3 +1507,206 @@ body {
   color: #cbd5e1;
   border-top: 4px solid var(--v22-royal);
 }
+
+
+.admission-full-card {
+  padding: 24px;
+}
+
+.adm-bismillah {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f294a;
+  margin-bottom: 6px;
+}
+
+.adm-school-banner {
+  text-align: center;
+  border-bottom: 2px solid #0f294a;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+}
+
+.adm-school-banner h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: #0f294a;
+}
+
+.adm-submeta {
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  margin-top: 2px;
+}
+
+.adm-subaddr {
+  font-size: 13px;
+  color: #475569;
+}
+
+.adm-form-badge {
+  display: inline-block;
+  margin-top: 8px;
+  background: #0f294a;
+  color: #ffffff;
+  padding: 4px 16px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.adm-top-bar-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.adm-label-sm {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.adm-serial-val {
+  font-weight: 800;
+  color: #0e7490;
+  padding: 8px 10px;
+  background: #ffffff;
+  border: 1px dashed #94a3b8;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.adm-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.adm-passport-preview {
+  width: 76px;
+  height: 92px;
+  border: 1.5px solid #0f294a;
+  border-radius: 6px;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #475569;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.adm-passport-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.adm-block {
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 14px;
+  background: #ffffff;
+}
+
+.adm-block-title {
+  font-weight: 800;
+  font-size: 14px;
+  color: #0f294a;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 6px;
+}
+
+.adm-subhead {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: #0f294a;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.adm-inline-check {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  margin: 0 !important;
+}
+
+.adm-pledge-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #1e293b;
+  margin-bottom: 14px;
+}
+
+.adm-pledge-box p {
+  margin: 0 0 6px 0;
+}
+
+.adm-pledge-box p:last-child {
+  margin-bottom: 0;
+}
+
+.adm-submit-wrap {
+  text-align: center;
+}
+
+.adm-submit-btn {
+  min-width: 240px;
+  padding: 10px 22px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+
+.adm-download-btn {
+  padding: 10px 18px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+@media print {
+  body.adm-print-mode * {
+    visibility: hidden;
+  }
+  body.adm-print-mode #admission,
+  body.adm-print-mode #admission * {
+    visibility: visible;
+  }
+  body.adm-print-mode #admission {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 8mm;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  body.adm-print-mode .adm-submit-btn,
+  body.adm-print-mode .adm-download-btn {
+    display: none !important;
+  }
+}
