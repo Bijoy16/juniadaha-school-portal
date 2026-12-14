@@ -1710,3 +1710,55 @@ body {
     display: none !important;
   }
 }
+
+
+.adm-lookup-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.adm-lookup-box h3 {
+  margin: 0 0 6px 0;
+  color: #0f294a;
+}
+
+.adm-lookup-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.adm-lookup-row input {
+  flex: 1 1 260px;
+}
+
+.adm-found-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.adm-found-photo {
+  width: 78px;
+  height: 94px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1.5px solid #0f294a;
+}
+
+
+.adm-top-close-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}

@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxS4gFuyxBVBbDyhS3X4QUH291j8p2nKJXtfDxVIe0XqxT2BUTPquF9UvYbYg2rvMxp/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxb8Q7JLIs9azql5scQXRskQlMbL0JFfA8OjLkdPdD9uaWONaFIlTRrFraNrgumU3L/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -1842,3 +1842,128 @@ document.getElementById("admDownloadFormBtn")?.addEventListener("click", () => {
     document.body.classList.remove("adm-print-mode");
   }, 500);
 });
+
+
+document.getElementById("admLookupBtn")?.addEventListener("click", async () => {
+  const inputEl = document.getElementById("admLookupInput");
+  const msgEl = document.getElementById("admLookupMsg");
+  const outEl = document.getElementById("admLookupResult");
+  const printBtn = document.getElementById("admPrintLookupBtn");
+  if (!inputEl || !msgEl || !outEl) return;
+
+  const q = inputEl.value.trim();
+  msgEl.className = "form-msg";
+  outEl.innerHTML = "";
+  if (printBtn) printBtn.style.display = "none";
+
+  if (!q) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = "অনুগ্রহ করে আবেদন ক্রমিক নম্বর বা জন্ম নিবন্ধন নম্বর লিখুন।";
+    return;
+  }
+
+  if (!isConfiguredUrl()) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = "Please set APPS_SCRIPT_URL in app.js first.";
+    return;
+  }
+
+  msgEl.textContent = "আবেদন খোঁজা হচ্ছে...";
+  try {
+    const url = `${APPS_SCRIPT_URL}?action=lookup_admission&appNo=${encodeURIComponent(q)}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!data || !data.ok || !data.application) {
+      msgEl.className = "form-msg msg-err";
+      msgEl.textContent = (data && data.error) || "আবেদন খুঁজে পাওয়া যায়নি।";
+      return;
+    }
+
+    const app = data.application;
+    msgEl.className = "form-msg msg-ok";
+    msgEl.textContent = `আবেদন পাওয়া গেছে! ক্রমিক নং: ${app.ApplicationNo || q}`;
+    if (printBtn) printBtn.style.display = "inline-block";
+
+    const presentAddr = [app.PresentVillage, app.PresentPostOffice, app.PresentUpazila, app.PresentDistrict].filter(Boolean).join(", ");
+    const permAddr = app.SameAsPresentAddress === "YES"
+      ? `${presentAddr} (অস্থায়ী ঠিকানার অনুরূপ)`
+      : [app.PermanentVillage, app.PermanentPostOffice, app.PermanentUpazila, app.PermanentDistrict].filter(Boolean).join(", ");
+
+    outEl.innerHTML = `
+      <div class="marksheet-box a4-sheet bordered-marksheet adm-found-sheet">
+        <div class="adm-bismillah">বিসমিল্লাহির রহমানির রাহিম</div>
+        <div class="adm-school-banner" style="margin-bottom:12px;padding-bottom:8px;">
+          <h2 style="font-size:20px;">জুনিয়াদহ মাধ্যমিক বিদ্যালয়</h2>
+          <div class="adm-submeta">স্থাপিতঃ ১৮৭২ খ্রি. | EIIN: 117465 | শিক্ষাবর্ষ: ${escapeHtml(app.Session || "2027")}</div>
+          <div class="adm-form-badge">ভর্তির আবেদন কপি ও স্ট্যাটাস</div>
+        </div>
+
+        <div class="adm-found-top">
+          <div>
+            <div><strong>ক্রমিক নং:</strong> ${escapeHtml(app.ApplicationNo || "")}</div>
+            <div><strong>আবেদনের স্ট্যাটাস:</strong> <span class="badge badge-soft">${escapeHtml(data.status || "Submitted / Pending Review")}</span></div>
+            <div><strong>ভর্তিচ্ছু শ্রেণি:</strong> ${escapeHtml(app.ClassApplying || "")} ${app.Group ? `(${escapeHtml(app.Group)})` : ""}</div>
+          </div>
+          ${app.PhotoUrl ? `<img src="${escapeHtml(app.PhotoUrl)}" alt="Student Photo" class="adm-found-photo" />` : ""}
+        </div>
+
+        <table class="data-table pdf-tab-table" style="margin-top:10px;">
+          <tbody>
+            <tr><th>ছাত্র/ছাত্রীর নাম (বাংলায়)</th><td><strong>${escapeHtml(app.StudentNameBn || app.StudentName || "")}</strong></td><th>নাম (ইংরেজীতে)</th><td>${escapeHtml(app.StudentNameEn || "")}</td></tr>
+            <tr><th>পিতার নাম (বাংলায়)</th><td>${escapeHtml(app.FatherNameBn || app.FatherName || "")}</td><th>পিতার নাম (ইংরেজীতে)</th><td>${escapeHtml(app.FatherNameEn || "")}</td></tr>
+            <tr><th>পিতার পেশা ও আয়</th><td>${escapeHtml(app.FatherOccupation || "")} ${app.FatherIncome ? `(${escapeHtml(app.FatherIncome)})` : ""}</td><th>পিতার NID</th><td>${escapeHtml(app.FatherNID || "")}</td></tr>
+            <tr><th>মাতার নাম (বাংলায়)</th><td>${escapeHtml(app.MotherNameBn || app.MotherName || "")}</td><th>মাতার নাম (ইংরেজীতে)</th><td>${escapeHtml(app.MotherNameEn || "")}</td></tr>
+            <tr><th>মাতার পেশা</th><td>${escapeHtml(app.MotherOccupation || "")}</td><th>মাতার NID</th><td>${escapeHtml(app.MotherNID || "")}</td></tr>
+            <tr><th>জন্ম তারিখ</th><td>${escapeHtml(app.DOB || "")}</td><th>বয়স (০১ জানুয়ারি)</th><td>${escapeHtml(app.AgeAsOfJan1 || "")}</td></tr>
+            <tr><th>জন্ম নিবন্ধন নং</th><td>${escapeHtml(app.BirthRegNo || "")}</td><th>রক্তের গ্রুপ / ধর্ম</th><td>${escapeHtml(app.BloodGroup || "-")} / ${escapeHtml(app.Religion || "")}</td></tr>
+            <tr><th>মোবাইল নং</th><td>${escapeHtml(app.Mobile || "")}</td><th>পূর্ববর্তী বিদ্যালয়</th><td>${escapeHtml(app.PrevSchool || "")}</td></tr>
+            <tr><th>অস্থায়ী ঠিকানা</th><td colspan="3">${escapeHtml(presentAddr)}</td></tr>
+            <tr><th>স্থায়ী ঠিকানা</th><td colspan="3">${escapeHtml(permAddr)}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    `;
+  } catch (err) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = "আবেদন খুঁজতে সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+  }
+});
+
+document.getElementById("admPrintLookupBtn")?.addEventListener("click", () => {
+  document.body.classList.add("adm-print-mode");
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove("adm-print-mode");
+  }, 500);
+});
+
+
+function openAdmission2027Section(scrollToSec = true) {
+  const sec = document.getElementById("admission");
+  if (!sec) return;
+  sec.style.display = "block";
+  if (scrollToSec) {
+    sec.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+document.getElementById("openAdmission2027Btn")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  openAdmission2027Section(true);
+});
+
+document.querySelectorAll('a[href="#admission"]').forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    openAdmission2027Section(true);
+  });
+});
+
+document.getElementById("closeAdmission2027Btn")?.addEventListener("click", () => {
+  const sec = document.getElementById("admission");
+  if (sec) sec.style.display = "none";
+});
+
+if (window.location.hash === "#admission") {
+  openAdmission2027Section(false);
+}

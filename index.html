@@ -38,7 +38,7 @@
           Access the latest school notices, 2027 academic session admission details and online application, faculty directory, campus gallery, and published examination results.
         </p>
         <div class="hero-actions">
-          <a href="#admission" class="btn btn-primary">Apply for Admission</a>
+          <button type="button" id="openAdmission2027Btn" class="btn btn-primary">Admission 2027</button>
           <a href="#result" class="btn btn-outline">Search Results</a>
         </div>
       </div>
@@ -64,7 +64,11 @@
       <div id="noticeList" class="notice-list"></div>
     </section>
 
-    <section id="admission" class="section card admission-full-card">
+    <section id="admission" class="section card admission-full-card" style="display:none;">
+      <div class="adm-top-close-row">
+        <span class="badge badge-soft">Admission 2027 Form</span>
+        <button type="button" id="closeAdmission2027Btn" class="btn btn-outline btn-sm">ফরম বন্ধ করুন ✕</button>
+      </div>
       <div class="adm-bismillah">বিসমিল্লাহির রহমানির রাহিম</div>
       <div class="adm-school-banner">
         <h2 id="admissionTitle">জুনিয়াদহ মাধ্যমিক বিদ্যালয়</h2>
@@ -366,6 +370,19 @@
           <div id="admissionMsg" class="form-msg" style="width:100%;"></div>
         </div>
       </form>
+
+      <hr class="divider" />
+      <div id="admLookupBox" class="adm-lookup-box">
+        <h3>জমাকৃত ভর্তির আবেদন খুঁজুন (স্ট্যাটাস ও ফরম দেখুন)</h3>
+        <p class="muted">আবেদন জমা দেওয়ার পর প্রাপ্ত ক্রমিক নং (যেমন: <code>ADM-2027-...</code>) অথবা জন্ম নিবন্ধন নম্বর দিয়ে আবেদনের স্ট্যাটাস ও বিস্তারিত ফরম দেখুন।</p>
+        <div class="adm-lookup-row">
+          <input type="text" id="admLookupInput" placeholder="ক্রমিক নং (ADM-2027-...) বা ১৭ ডিজিটের জন্ম নিবন্ধন নং লিখুন" />
+          <button type="button" id="admLookupBtn" class="btn btn-primary">আবেদন খুঁজুন</button>
+          <button type="button" id="admPrintLookupBtn" class="btn btn-outline" style="display:none;">প্রাপ্ত ফরম প্রিন্ট (A4)</button>
+        </div>
+        <div id="admLookupMsg" class="form-msg"></div>
+        <div id="admLookupResult" style="margin-top:12px;"></div>
+      </div>
     </section>
 
     <section id="result" class="section card">
