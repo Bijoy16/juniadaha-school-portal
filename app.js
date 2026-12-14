@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyv57cq49tF30aRWIi_mekGPfz9YI3EJ8pkWCKYIQsjosMLT4OYd5X693MmyjGz8QVw/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4EAgIU6H5F8cKhdVola7xyJYiKQ8-dPsikT7fOY2-Yzg0O2EGzMTGIkOGR3LAn1U2/exec";
 
 const FALLBACK_NOTICES = [
   {
