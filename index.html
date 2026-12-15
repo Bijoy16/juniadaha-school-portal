@@ -571,6 +571,46 @@
             <div class="full"><button type="submit" class="btn btn-primary">শিক্ষার্থী সেভ করুন</button></div>
           </form>
           <p id="adminStudentMsg" class="form-msg"></p>
+
+          <hr class="divider" />
+          <h4>শিক্ষার্থী তালিকা দেখুন ও ডাউনলোড করুন (Student List Download / A4 Print)</h4>
+          <div class="form-grid">
+            <label>শ্রেণি (Class)
+              <select id="stListClassSelect">
+                <option value="">সকল শ্রেণি (All Classes)</option>
+                <option value="6">ষষ্ঠ শ্রেণি (6)</option>
+                <option value="7">সপ্তম শ্রেণি (7)</option>
+                <option value="8">অষ্টম শ্রেণি (8)</option>
+                <option value="9">নবম শ্রেণি (9)</option>
+                <option value="10">দশম শ্রেণি (10)</option>
+              </select>
+            </label>
+            <label>শাখা (Section)
+              <select id="stListSectionSelect">
+                <option value="">All Sections</option>
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C Male">C Male</option>
+                <option value="C Female">C Female</option>
+              </select>
+            </label>
+            <label>বিভাগ (Division)
+              <select id="stListGroupSelect">
+                <option value="">All Divisions</option>
+                <option value="General">General</option>
+                <option value="Science">Science</option>
+                <option value="Humanities">Humanities</option>
+                <option value="Business Studies">Business Studies</option>
+              </select>
+            </label>
+            <div class="full admin-actions-inline">
+              <button type="button" id="loadStudentListBtn" class="btn btn-primary">Student List দেখুন (A4)</button>
+              <button type="button" id="downloadStudentListCsvBtn" class="btn btn-outline">Download Excel / CSV</button>
+              <button type="button" id="printStudentListBtn" class="btn btn-outline">Print / PDF (A4)</button>
+            </div>
+          </div>
+          <p id="studentListMsg" class="form-msg"></p>
+          <div id="printableStudentListArea" class="printable-area" style="margin-top:14px;"></div>
         </div>
 
         <!-- 3. Marks Tab -->

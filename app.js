@@ -1,5 +1,5 @@
 // আপনার Deployed Google Apps Script Web App URL এখানে বসান
-const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz8CwtSm-XL7k1vusX6WvoweVy8YFquyjveEi0l3iES-euqLMqq-vvqlFM2-rRgOB78/exec";
+const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby4uWYK489nEVXHEFxM9LEb1-EDYzLcAa4O_-PBEBcOJ9b9SyAFd4R_izm36yO1q6Vy/exec";
 
 const FALLBACK_NOTICES = [
   {
@@ -2025,3 +2025,123 @@ document.getElementById("closeAdmission2027Btn")?.addEventListener("click", () =
 if (window.location.hash === "#admission") {
   openAdmission2027Section(false);
 }
+
+
+let cachedStudentListRows = [];
+
+function renderStudentListTable(data) {
+  const area = document.getElementById("printableStudentListArea");
+  if (!area) return;
+  const rows = data.students || [];
+  area.innerHTML = `
+    <div id="studentListA4Card" class="marksheet-box a4-sheet bordered-marksheet">
+      <div class="marksheet-head" style="text-align:center;">
+        <h2 style="margin:0;font-size:19px;font-weight:800;">${escapeHtml(data.school?.name || "Juniadaha Secondary School")}</h2>
+        <div class="muted">${escapeHtml(data.school?.address || "Juniadaha, Bheramara, Kushtia")}</div>
+        <div style="margin-top:4px;font-weight:800;font-size:14px;">STUDENT LIST</div>
+        <div style="font-size:12px;">Class: <strong>${escapeHtml(data.className || "All")}</strong> | Section: <strong>${escapeHtml(data.section || "All")}</strong> | Division: <strong>${escapeHtml(data.groupName || "All")}</strong> | Total: <strong>${rows.length}</strong></div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table pdf-tab-table">
+          <thead>
+            <tr>
+              <th>SL</th>
+              <th>Name</th>
+              <th>Father Name</th>
+              <th>Mother Name</th>
+              <th>Class</th>
+              <th>Roll</th>
+              <th>Section</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((st, idx) => `
+              <tr>
+                <td style="text-align:center;">${idx + 1}</td>
+                <td style="text-align:left;"><strong>${escapeHtml(st.name || "")}</strong></td>
+                <td style="text-align:left;">${escapeHtml(st.fatherName || "")}</td>
+                <td style="text-align:left;">${escapeHtml(st.motherName || "")}</td>
+                <td style="text-align:center;">${escapeHtml(st.className || "")}</td>
+                <td style="text-align:center;">${escapeHtml(st.roll || "")}</td>
+                <td style="text-align:center;">${escapeHtml(st.section || "")}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="ms-sign-row" style="margin-top:26px;">
+        <span>Class Teacher / Office Assistant</span>
+        <span>Head Teacher Signature</span>
+      </div>
+    </div>
+  `;
+}
+
+async function fetchStudentListData() {
+  const msgEl = document.getElementById("studentListMsg");
+  msgEl.className = "form-msg";
+  msgEl.textContent = "শিক্ষার্থী তালিকা লোড হচ্ছে...";
+  const data = await callAdminApi("get_student_list", {
+    className: document.getElementById("stListClassSelect")?.value || "",
+    section: document.getElementById("stListSectionSelect")?.value || "",
+    groupName: document.getElementById("stListGroupSelect")?.value || ""
+  });
+  if (!data || !data.ok) {
+    msgEl.className = "form-msg msg-err";
+    msgEl.textContent = (data && data.error) || "শিক্ষার্থী তালিকা লোড করা যায়নি।";
+    return null;
+  }
+  cachedStudentListRows = data.students || [];
+  msgEl.className = "form-msg msg-ok";
+  msgEl.textContent = `মোট ${cachedStudentListRows.length} জন শিক্ষার্থীর তালিকা প্রস্তুত।`;
+  renderStudentListTable(data);
+  return data;
+}
+
+document.getElementById("loadStudentListBtn")?.addEventListener("click", async () => {
+  await fetchStudentListData();
+});
+
+document.getElementById("downloadStudentListCsvBtn")?.addEventListener("click", async () => {
+  const data = await fetchStudentListData();
+  if (!data) return;
+  const rows = data.students || [];
+  const headers = ["SL", "Name", "Father Name", "Mother Name", "Class", "Roll", "Section"];
+  const csvLines = [headers.join(",")];
+  rows.forEach((st, idx) => {
+    const vals = [
+      idx + 1,
+      st.name || "",
+      st.fatherName || "",
+      st.motherName || "",
+      st.className || "",
+      st.roll || "",
+      st.section || ""
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+    csvLines.push(vals.join(","));
+  });
+  const blob = new Blob(["﻿" + csvLines.join("
+")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const clsTag = (document.getElementById("stListClassSelect")?.value || "All");
+  const secTag = (document.getElementById("stListSectionSelect")?.value || "All").replace(/\s+/g, "_");
+  a.href = url;
+  a.download = `Student_List_Class_${clsTag}_${secTag}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("printStudentListBtn")?.addEventListener("click", async () => {
+  if (!cachedStudentListRows.length) {
+    const data = await fetchStudentListData();
+    if (!data) return;
+  }
+  document.body.classList.add("stlist-print-mode");
+  window.print();
+  setTimeout(() => {
+    document.body.classList.remove("stlist-print-mode");
+  }, 500);
+});

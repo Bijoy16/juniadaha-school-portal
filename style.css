@@ -1838,3 +1838,22 @@ body.admission-only-view .main-content {
     display: none !important;
   }
 }
+
+
+@media print {
+  body.stlist-print-mode * {
+    visibility: hidden;
+  }
+  body.stlist-print-mode #studentListA4Card,
+  body.stlist-print-mode #studentListA4Card * {
+    visibility: visible;
+  }
+  body.stlist-print-mode #studentListA4Card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 8mm;
+  }
+}
